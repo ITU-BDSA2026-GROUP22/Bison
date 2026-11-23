@@ -90,6 +90,53 @@ public class ObservationUiTests
         await Assertions.Expect(page.GetByLabel("Observation text")).ToHaveAttributeAsync("maxlength", "500");
     }
 
+    [Fact]
+    public async Task NewObservationIsShownAtTheTopOfThePublicTimeline()
+    {
+        IPage page = await app.NewPageAsync();
+        string observationText = "I saw a bison " + Guid.NewGuid();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        await page.GetByLabel("Observation text").FillAsync(observationText);
+        await page.Locator("input[value='Observe']").ClickAsync();
+
+        ILocator firstObservation = page.Locator("#messagelist li").First;
+        await Assertions.Expect(firstObservation).ToContainTextAsync(observationText);
+        await Assertions.Expect(firstObservation).ToContainTextAsync("edka@itu.dk");
+    }
+
+    [Fact]
+    public async Task NewObservationIsShownOnMyObservationsPage()
+    {
+        IPage page = await app.NewPageAsync();
+        string observationText = "I saw a heron " + Guid.NewGuid();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        await page.GetByLabel("Observation text").FillAsync(observationText);
+        await page.Locator("input[value='Observe']").ClickAsync();
+        await page.GetByText("My Observations").ClickAsync();
+
+        await Assertions.Expect(page.Locator("h2")).ToContainTextAsync("edka@itu.dk's Observations");
+        await Assertions.Expect(page.Locator("#messagelist")).ToContainTextAsync(observationText);
+    }
+
+    [Fact]
+    public async Task RefreshingThePageDoesNotPostTheObservationTwice()
+    {
+        IPage page = await app.NewPageAsync();
+        string observationText = "Only once " + Guid.NewGuid();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        await page.GetByLabel("Observation text").FillAsync(observationText);
+        await page.Locator("input[value='Observe']").ClickAsync();
+        await Assertions.Expect(page.Locator("#messagelist")).ToContainTextAsync(observationText);
+
+        await page.ReloadAsync();
+
+        ILocator sameObservation = page.Locator("#messagelist li", new PageLocatorOptions { HasText = observationText });
+        await Assertions.Expect(sameObservation).ToHaveCountAsync(1);
+    }
+
     private async Task LogIn(IPage page, string email, string password)
     {
         await page.GotoAsync("/Identity/Account/Login");
