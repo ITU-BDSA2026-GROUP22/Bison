@@ -137,6 +137,50 @@ public class ObservationUiTests
         await Assertions.Expect(sameObservation).ToHaveCountAsync(1);
     }
 
+    [Fact]
+    public async Task ObservationWithAPictureShowsAThumbnail()
+    {
+        IPage page = await app.NewPageAsync();
+        string observationText = "Bison with a picture " + Guid.NewGuid();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        // Bison only checks the first 8 bytes to see if a file is a png
+        FilePayload picture = new FilePayload();
+        picture.Name = "bison.png";
+        picture.MimeType = "image/png";
+        picture.Buffer = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0 };
+
+        await page.GetByLabel("Observation text").FillAsync(observationText);
+        await page.GetByLabel("Picture").SetInputFilesAsync(picture);
+        await page.Locator("input[value='Observe']").ClickAsync();
+
+        ILocator myObservation = page.Locator("#messagelist li", new PageLocatorOptions { HasText = observationText });
+        await Assertions.Expect(myObservation.Locator("img.thumbnail")).ToHaveCountAsync(1);
+    }
+
+    [Fact]
+    public async Task FileThatIsNotAPictureShowsAnErrorMessage()
+    {
+        IPage page = await app.NewPageAsync();
+        string observationText = "This should not be posted " + Guid.NewGuid();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        FilePayload textFile = new FilePayload();
+        textFile.Name = "notes.txt";
+        textFile.MimeType = "text/plain";
+        textFile.Buffer = System.Text.Encoding.UTF8.GetBytes("this is not a picture");
+
+        await page.GetByLabel("Observation text").FillAsync(observationText);
+        await page.GetByLabel("Picture").SetInputFilesAsync(textFile);
+        await page.Locator("input[value='Observe']").ClickAsync();
+
+        await Assertions.Expect(page.GetByText("The picture has to be a jpeg or a png file of max 2 MB")).ToBeVisibleAsync();
+
+        // Go back to the timeline: the observation should not be there
+        await page.GotoAsync("/");
+        await Assertions.Expect(page.Locator("#messagelist")).Not.ToContainTextAsync(observationText);
+    }
+
     private async Task LogIn(IPage page, string email, string password)
     {
         await page.GotoAsync("/Identity/Account/Login");
