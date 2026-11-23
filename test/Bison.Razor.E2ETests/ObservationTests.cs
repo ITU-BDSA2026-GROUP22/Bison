@@ -33,6 +33,28 @@ public class ObservationUiTests
         await Assertions.Expect(page.Locator(".observationbox")).ToBeVisibleAsync();
     }
 
+    [Fact]
+    public async Task ObservationBoxIsGoneAfterLoggingOut()
+    {
+        IPage page = await app.NewPageAsync();
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        await page.GetByText("Logout").ClickAsync();
+
+        await Assertions.Expect(page.GetByText("Login")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".observationbox")).ToHaveCountAsync(0);
+    }
+
+    [Fact]
+    public async Task ObservationBoxGreetsTheLoggedInUser()
+    {
+        IPage page = await app.NewPageAsync();
+
+        await LogIn(page, "debloh@itu.dk", "password");
+
+        await Assertions.Expect(page.Locator(".observationbox")).ToContainTextAsync("What did you see, debloh@itu.dk?");
+    }
+
     private async Task LogIn(IPage page, string email, string password)
     {
         await page.GotoAsync("/Identity/Account/Login");
