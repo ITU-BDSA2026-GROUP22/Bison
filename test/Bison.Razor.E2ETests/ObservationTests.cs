@@ -55,6 +55,41 @@ public class ObservationUiTests
         await Assertions.Expect(page.Locator(".observationbox")).ToContainTextAsync("What did you see, debloh@itu.dk?");
     }
 
+    [Fact]
+    public async Task ObservationBoxHasAllTheFields()
+    {
+        IPage page = await app.NewPageAsync();
+
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        await Assertions.Expect(page.GetByLabel("Observation text")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByLabel("Species")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByLabel("Picture")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("input[value='Observe']")).ToBeVisibleAsync();
+    }
+
+    [Fact]
+    public async Task SpeciesDropdownContainsSpeciesFromTheTaxonomy()
+    {
+        IPage page = await app.NewPageAsync();
+
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        //tester Skarv her fordi det i data
+        await Assertions.Expect(page.GetByLabel("Species")).ToContainTextAsync("Skarv");
+    }
+
+    [Fact]
+    public async Task ObservationTextFieldAllowsAtMost500Characters()
+    {
+        IPage page = await app.NewPageAsync();
+
+        await LogIn(page, "edka@itu.dk", "123456");
+
+        //turns [StringLength(500)] into maxlength="500"
+        await Assertions.Expect(page.GetByLabel("Observation text")).ToHaveAttributeAsync("maxlength", "500");
+    }
+
     private async Task LogIn(IPage page, string email, string password)
     {
         await page.GotoAsync("/Identity/Account/Login");
