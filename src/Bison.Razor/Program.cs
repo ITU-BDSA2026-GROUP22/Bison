@@ -16,6 +16,8 @@ builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
 
+builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
+
 string dataFolder = Path.GetFullPath(
     Path.Combine(builder.Environment.ContentRootPath, "../Bison.CSVDBService")
 );
