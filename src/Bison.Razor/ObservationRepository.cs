@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Razor;
 
-
 public interface IObservationRepository
 {
     int PageSize { get; }
@@ -15,13 +14,15 @@ public interface IObservationRepository
 
     Task<int> CountObservationsFromAuthorAsync(string authorName);
 
-    Task<Taxon?> GetTaxonAsync(int taxonId);
-
-    Task<List<Taxon>> GetTaxonsWithNamesAsync();
-
-    Task<Author?> GetAuthorByEmailAsync(string email);
+    Task<Observation?> GetObservationAsync(int id);
 
     Task AddObservationAsync(Observation observation);
+
+    Task AddCommentAsync(Comment comment);
+
+    Task AddProposalAsync(Proposal proposal);
+
+    Task<Picture?> GetPictureAsync(int id);
 }
 
 public class ObservationRepository : IObservationRepository
@@ -45,6 +46,7 @@ public class ObservationRepository : IObservationRepository
             .ToListAsync();
     }
 
+    // One page of an author's observations, newest first. Pages start at 1.
     public async Task<List<Observation>> GetObservationsFromAuthorAsync(string authorName, int page)
     {
         return await _db.Observations
@@ -61,28 +63,37 @@ public class ObservationRepository : IObservationRepository
         return await _db.Observations.CountAsync(o => o.Author.Name == authorName);
     }
 
-    public async Task<Taxon?> GetTaxonAsync(int taxonId)
+    public async Task<Observation?> GetObservationAsync(int id)
     {
-        return await _db.Taxons.FirstOrDefaultAsync(t => t.TaxonId == taxonId);
-    }
-
-    // taxons in drop down sorted by name
-    public async Task<List<Taxon>> GetTaxonsWithNamesAsync()
-    {
-        return await _db.Taxons
-            .Where(t => !string.IsNullOrWhiteSpace(t.VernacularName))
-            .OrderBy(t => t.VernacularName)
-            .ToListAsync();
-    }
-
-    public async Task<Author?> GetAuthorByEmailAsync(string email)
-    {
-        return await _db.Authors.FirstOrDefaultAsync(a => a.Email == email);
+        return await _db.Observations
+            .Include(o => o.Author)
+            .Include(o => o.Comments)
+                .ThenInclude(c => c.Author)
+            .Include(o => o.Proposals)
+                .ThenInclude(p => p.Author)
+            .FirstOrDefaultAsync(o => o.PostId == id);
     }
 
     public async Task AddObservationAsync(Observation observation)
     {
         _db.Observations.Add(observation);
         await _db.SaveChangesAsync();
+    }
+
+    public async Task AddCommentAsync(Comment comment)
+    {
+        _db.Comments.Add(comment);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task AddProposalAsync(Proposal proposal)
+    {
+        _db.Proposals.Add(proposal);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<Picture?> GetPictureAsync(int id)
+    {
+        return await _db.Pictures.FindAsync(id);
     }
 }

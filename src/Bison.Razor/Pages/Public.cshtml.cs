@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+//using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-using Bison.Razor.Data;
+//using Bison.Razor.Data;
 using Bison.Razor.Models;
 
 namespace Bison.Razor.Pages;
@@ -19,19 +19,26 @@ public class PublicModel : PageModel
     [BindProperty]
     public IFormFile? PictureFile { get; set; }
     public List<Taxon> Taxons { get; set; } = new();
-    private readonly IObservationService _service;
-    private readonly BisonDBContext _db;
+
+    //private readonly IObservationService _service;
+    //private readonly BisonDBContext _db;
+    //private readonly ITaxonFilterService _taxonFilterService;
+
+    private readonly IObservationRepository _observationRepository;
+    private readonly IAuthorRepository _authorRepository;
+    private readonly ITaxonRepository _taxonRepository;
     private readonly ITaxonFilterService _taxonFilterService;
+
     public List<ObservationViewModel> Observations { get; set; } = new List<ObservationViewModel>();
     public int CurrentPage { get; set; } = 1;
     public bool HasNextPage { get; set; } = false;
 
-    public PublicModel(IObservationService service, BisonDBContext db, ITaxonFilterService taxonFilterService)
+    public PublicModel(IObservationRepository observationRepository, IAuthorRepository authorRepository, ITaxonRepository taxonRepository, ITaxonFilterService taxonFilterService)
     {
-        _service = service;
-        _db = db;
+        _observationRepository = observationRepository;
+        _authorRepository = authorRepository;
+        _taxonRepository = taxonRepository;
         _taxonFilterService = taxonFilterService;
-
     }
 
     public async Task<IActionResult> OnGet([FromQuery] int page = 1, [FromQuery] int? taxon = null)
@@ -43,17 +50,11 @@ public class PublicModel : PageModel
 
     CurrentPage = page;
 
-    List<Bison.Razor.Models.Observation> observations =
-        _db.Observations
-            .Include(o => o.Author)
-            .Include(o => o.Taxon)
-            .ThenInclude(t => t.Parent)
-            .ToList();
+    List<Observation> observations = await _observationRepository.GetAllObservationsAsync();
 
     if (taxon.HasValue)
     {
-        Taxon? selectedTaxon = _db.Taxons
-            .FirstOrDefault(t => t.TaxonId == taxon.Value);
+        Taxon? selectedTaxon = await _taxonRepository.GetTaxonAsync(taxon.Value);
 
         if (selectedTaxon == null)
         {
@@ -66,12 +67,12 @@ public class PublicModel : PageModel
     }
 
     int totalObservations = observations.Count;
-    int observationsToSkip = (page - 1) * _service.PageSize;
+    int observationsToSkip = (page - 1) * _observationRepository.PageSize;
 
     observations = observations
         .OrderByDescending(o => o.TimeStamp)
         .Skip(observationsToSkip)
-        .Take(_service.PageSize)
+        .Take(_observationRepository.PageSize)
         .ToList();
 
     Observations = observations
@@ -84,11 +85,11 @@ public class PublicModel : PageModel
         .ToList();
 
     int observationsShownSoFar =
-        CurrentPage * _service.PageSize;
+        CurrentPage * _observationRepository.PageSize;
 
     HasNextPage = observationsShownSoFar < totalObservations;
 
-    Taxons = await _db.Taxons.Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)).OrderBy(t => t.VernacularName).ToListAsync();
+    Taxons = await _taxonRepository.GetTaxonsWithNamesAsync();
 
     return Page();
 }
@@ -108,7 +109,7 @@ public async Task<IActionResult> OnPostAsync()
     // Prevent empty observations from being submitted and can't be more than set limit
     if (!ModelState.IsValid)
 {
-    Taxons = await _db.Taxons.Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)).OrderBy(t => t.VernacularName).ToListAsync();
+    Taxons = await _taxonRepository.GetTaxonsWithNamesAsync();
     return Page();
 }
 
@@ -119,7 +120,7 @@ public async Task<IActionResult> OnPostAsync()
     }
 
     // Find the author
-    Author? author = await _db.Authors .FirstOrDefaultAsync(a => a.Email == User.Identity.Name);
+    Author? author = await _authorRepository.GetAuthorByEmailAsync(User.Identity.Name);
 
     if (author == null)
     {
@@ -127,7 +128,7 @@ public async Task<IActionResult> OnPostAsync()
     }
 
     // Find the selected taxon
-    Taxon? taxon = await _db.Taxons.FirstOrDefaultAsync(t => t.TaxonId == TaxonId);
+    Taxon? taxon = await _taxonRepository.GetTaxonAsync(TaxonId);
 
     if (taxon == null)
     {
@@ -144,8 +145,7 @@ public async Task<IActionResult> OnPostAsync()
         Picture = picture
     };
 
-    _db.Observations.Add(observation);
-    await _db.SaveChangesAsync();
+    await _observationRepository.AddObservationAsync(observation);
 
     return RedirectToPage();
 }

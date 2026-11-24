@@ -47,9 +47,11 @@ public class PublicPageTests
     {
         // Arrange
         PublicModel page = new PublicModel(
-        new ObservationService(new PostRepository(":memory:")),
-        _db,
-        new TaxonFilterService());
+            new ObservationRepository(_db),
+            new AuthorRepository(_db),
+            new TaxonRepository(_db),
+            new TaxonFilterService()
+        );
 
         var claims = new List<Claim>
         {
@@ -88,9 +90,11 @@ public async Task OnPostAsync_EmptyTextDoesNotCreateObservation()
 {
     // Arrange
     PublicModel page = new PublicModel(
-        new ObservationService(new PostRepository()),
-        _db,
-        new TaxonFilterService());
+        new ObservationRepository(_db),
+        new AuthorRepository(_db),
+        new TaxonRepository(_db),
+        new TaxonFilterService()
+    );
 
     page.ObservationText = "";
 
