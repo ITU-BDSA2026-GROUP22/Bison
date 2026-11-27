@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SimpleDB;
 using Bison.Razor;
+using Bison.Razor.Achievements;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -15,6 +16,8 @@ builder.Services.AddRazorPages(options =>
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
+AchievementList.Register(builder.Services);
+builder.Services.AddScoped<AchievementService>();
 
 string dataFolder = Path.GetFullPath(
     Path.Combine(builder.Environment.ContentRootPath, "../Bison.CSVDBService")

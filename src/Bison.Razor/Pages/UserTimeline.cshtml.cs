@@ -3,20 +3,24 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Bison.Razor.Data;
 using Bison.Razor.Models;
+using Bison.Razor.Achievements;
 
 namespace Bison.Razor.Pages;
 
 public class UserTimelineModel : PageModel
 {
     private readonly BisonDBContext _db;
+    private readonly AchievementService _achievementService;
     private readonly int _pageSize = 32;
     public List<ObservationViewModel> Observations { get; set; } = new List<ObservationViewModel>();
+    public List<AchievementStatus> Achievements { get; set; } = new List<AchievementStatus>();
     public int CurrentPage { get; set; } = 1;
     public bool HasNextPage { get; set; } = false;
 
-    public UserTimelineModel(BisonDBContext db)
+    public UserTimelineModel(BisonDBContext db, AchievementService achievementService)
     {
         _db = db;
+        _achievementService = achievementService;
     }
 
     
@@ -49,6 +53,8 @@ public class UserTimelineModel : PageModel
             .ToList();
 
         HasNextPage = page * _pageSize < totalObservations;
+
+        Achievements = _achievementService.GetAchievementsForAuthor(author);
 
         return Page();
     }
