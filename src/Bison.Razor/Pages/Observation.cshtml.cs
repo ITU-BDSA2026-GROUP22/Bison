@@ -33,6 +33,7 @@ public class ObservationModel : PageModel
     {
         var observation = await _db.Observations
             .Include(o => o.Author)
+            .Include(o => o.Picture)
             .Include(o => o.Comments)
                 .ThenInclude(c => c.Author)
             .Include(o => o.Proposals)
@@ -50,7 +51,8 @@ public class ObservationModel : PageModel
             Username = observation.Author.Name,
             Text = observation.Text,
             PubDate = new DateTimeOffset(observation.TimeStamp).ToUnixTimeSeconds(),
-            PictureId = observation.PictureId
+            PictureId = observation.PictureId,
+            PictureLicense = observation.Picture?.License
         };
 
         Comments = observation.Comments.Select(comment => new CommentDTO

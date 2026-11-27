@@ -7,4 +7,5 @@ public class ObservationDTO
     public string Text { get; set; } = "";
     public long PubDate { get; set; }
     public int? PictureId { get; set; }
+    public string? PictureLicense { get; set; }
 }

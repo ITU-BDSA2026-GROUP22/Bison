@@ -19,6 +19,8 @@ public class PublicModel : PageModel
     public int TaxonId { get; set; }
     [BindProperty]
     public IFormFile? PictureFile { get; set; }
+    [BindProperty]
+    public string PictureLicense { get; set; } = "";
     public List<Taxon> Taxons { get; set; } = new();
     private readonly BisonDBContext _db;
     private readonly ITaxonFilterService _taxonFilterService;
@@ -96,20 +98,43 @@ public async Task<IActionResult> OnPostAsync()
 {
     Picture? picture = null;
 
-    if (PictureFile != null) {
+    if (PictureFile != null)
+    {
         picture = await PictureUpload.ReadAsync(PictureFile);
 
-        if (picture == null) {
+        if (picture == null)
+        {
             ModelState.AddModelError(nameof(PictureFile), PictureUpload.ErrorMessage);
+        }
+
+        string[] allowedLicenses =
+        {
+            "CC BY 4.0",
+            "CC BY-SA 4.0",
+            "CC BY-ND 4.0",
+            "CC BY-NC 4.0",
+            "CC BY-NC-SA 4.0",
+            "CC BY-NC-ND 4.0"
+        };
+
+        if (!allowedLicenses.Contains(PictureLicense))
+        {
+            ModelState.AddModelError(nameof(PictureLicense),
+                "Please select a valid license.");
+        }
+
+        if (picture != null && allowedLicenses.Contains(PictureLicense))
+        {
+            picture.License = PictureLicense;
         }
     }
 
     // Prevent empty observations from being submitted and can't be more than set limit
     if (!ModelState.IsValid)
-{
-    Taxons = await _db.Taxons.Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)).OrderBy(t => t.VernacularName).ToListAsync();
-    return Page();
-}
+    {
+        Taxons = await _db.Taxons.Where(t => !string.IsNullOrWhiteSpace(t.VernacularName)).OrderBy(t => t.VernacularName).ToListAsync();
+        return Page();
+    }
 
     // Check that the user is logged in
     if (User.Identity?.Name == null)

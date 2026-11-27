@@ -3,5 +3,6 @@ public record ObservationViewModel(
     string Author,
     string Message,
     string Timestamp,
-    int? PictureId = null
+    int? PictureId = null,
+    string? PictureLicense = null
 );
