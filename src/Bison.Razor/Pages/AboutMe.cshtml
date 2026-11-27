@@ -81,3 +81,51 @@ else
 {
     <p>You have not created any proposals.</p>
 }
+
+
+<hr />
+
+<h3>Forget me</h3>
+
+<p>
+    If you choose to forget your account, your personal information
+    will be anonymized or deleted.
+    Your comments and proposals will be deleted.
+</p>
+
+<form method="post" asp-page-handler="ForgetMe">
+
+    <div>
+        <p>Would you like to keep your observations online?</p>
+
+        <label>
+            <input type="radio"
+                   asp-for="KeepObservations"
+                   value="true"
+                   required />
+            Yes, keep my observations online.
+        </label>
+
+        <br />
+
+        <label>
+            <input type="radio"
+                   asp-for="KeepObservations"
+                   value="false"
+                   required />
+            No, delete my observations too.
+        </label>
+
+        <span asp-validation-for="KeepObservations"></span>
+    </div>
+
+    <br />
+
+    <button type="submit"
+            style="background-color: red; color: white; padding: 10px 20px;"
+            onclick="return confirm('Are you sure you want to forget your account? This action cannot be undone.');">
+        Forget me!
+    </button>
+
+</form>
+
