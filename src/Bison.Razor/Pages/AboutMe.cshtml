@@ -1,0 +1,83 @@
+
+@page
+@model Bison.Razor.Pages.AboutMeModel
+
+@{
+    ViewData["Title"] = "About me";
+    Layout = "Shared/_Layout";
+}
+
+<h2>About me</h2>
+
+<h3>Personal information</h3>
+
+<p><strong>Username:</strong> @Model.UserName</p>
+<p><strong>Email:</strong> @Model.Email</p>
+
+@if (Model.Author != null)
+{
+    <p><strong>Author name:</strong> @Model.Author.Name</p>
+    <p><strong>Author email:</strong> @Model.Author.Email</p>
+}
+
+<hr />
+
+<h3>My observations (@Model.Observations.Count)</h3>
+
+@if (Model.Observations.Any())
+{
+    @foreach (var observation in Model.Observations)
+    {
+        <div>
+            <p>@observation.Text</p>
+            <small>
+                @observation.TimeStamp
+                | Taxon: @observation.Taxon?.VernacularName
+            </small>
+        </div>
+    }
+}
+else
+{
+    <p>You have not created any observations.</p>
+}
+
+<hr />
+
+<h3>My comments (@Model.Comments.Count)</h3>
+
+@if (Model.Comments.Any())
+{
+    @foreach (var comment in Model.Comments)
+    {
+        <div>
+            <p>@comment.Text</p>
+            <small>@comment.TimeStamp</small>
+        </div>
+    }
+} else 
+{
+    <p>You have not created any comments.</p>
+}
+
+<hr />
+
+<h3>My proposals (@Model.Proposals.Count)</h3>
+
+@if (Model.Proposals.Any())
+{
+    @foreach (var proposal in Model.Proposals)
+    {
+        <div>
+            <p>@proposal.Text</p>
+            <small>
+                @proposal.TimeStamp
+                | Proposed taxon: @proposal.Taxon?.VernacularName
+            </small>
+        </div>
+    }
+}
+else
+{
+    <p>You have not created any proposals.</p>
+}
