@@ -11,7 +11,9 @@ namespace Bison.Razor.Pages;
 
 public class ObservationModel : PageModel
 {
-    private readonly BisonDBContext _db;
+    private readonly IObservationRepository _observationRepository;
+    private readonly IAuthorRepository _authorRepository;
+    private readonly ITaxonRepository _taxonRepository;
 
     [BindProperty]
     [StringLength(500)]
@@ -24,20 +26,16 @@ public class ObservationModel : PageModel
     public List<ProposalDTO> Proposals { get; set; } = new();
 
     public ObservationDTO? Observation { get; set; }
-    public ObservationModel(BisonDBContext db)
+    public ObservationModel(IObservationRepository observationRepository, IAuthorRepository authorRepository, ITaxonRepository taxonRepository)
     {
-        _db = db;
+        _observationRepository = observationRepository;
+        _authorRepository = authorRepository;
+        _taxonRepository = taxonRepository;
     }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var observation = await _db.Observations
-            .Include(o => o.Author)
-            .Include(o => o.Comments)
-                .ThenInclude(c => c.Author)
-            .Include(o => o.Proposals)
-                .ThenInclude(p => p.Author)
-            .FirstOrDefaultAsync(o => o.PostId == id);
+        Observation? observation = await _observationRepository.GetObservationAsync(id);
 
         if (observation == null)
         {
@@ -67,10 +65,7 @@ public class ObservationModel : PageModel
             Timestamp = new DateTimeOffset(proposal.TimeStamp).ToUnixTimeSeconds()
         }).ToList();
 
-        Taxons = await _db.Taxons
-        .Where(t => !string.IsNullOrWhiteSpace(t.VernacularName))
-        .OrderBy(t => t.VernacularName)
-        .ToListAsync();
+        Taxons = await _taxonRepository.GetTaxonsWithNamesAsync();
 
         return Page();
     }
@@ -94,14 +89,14 @@ public class ObservationModel : PageModel
             return Unauthorized();
         }
 
-        Author? author = await _db.Authors.FirstOrDefaultAsync(a => a.Email == User.Identity.Name);
+        Author? author = await _authorRepository.GetAuthorByEmailAsync(User.Identity.Name);
 
         if (author == null)
         {
             return Unauthorized();
         }
 
-        Observation? observation = await _db.Observations.FirstOrDefaultAsync(o => o.PostId == id);
+        Observation? observation = await _observationRepository.GetObservationAsync(id);
 
         if (observation == null)
         {
@@ -116,8 +111,7 @@ public class ObservationModel : PageModel
             TimeStamp = DateTime.UtcNow
         };
 
-        _db.Comments.Add(comment);
-        await _db.SaveChangesAsync();
+        await _observationRepository.AddCommentAsync(comment);
 
         return RedirectToPage("/Observation", new { id });
     }
@@ -135,24 +129,21 @@ public class ObservationModel : PageModel
             return Unauthorized();
         }
 
-        Author? author = await _db.Authors
-            .FirstOrDefaultAsync(a => a.Email == User.Identity.Name);
+        Author? author = await _authorRepository.GetAuthorByEmailAsync(User.Identity.Name);
 
         if (author == null)
         {
             return Unauthorized();
         }
 
-        Observation? observation = await _db.Observations
-            .FirstOrDefaultAsync(o => o.PostId == id);
+        Observation? observation = await _observationRepository.GetObservationAsync(id);
 
         if (observation == null)
         {
             return NotFound();
         }
 
-        Taxon? taxon = await _db.Taxons
-            .FirstOrDefaultAsync(t => t.TaxonId == ProposalTaxonId);
+        Taxon? taxon = await _taxonRepository.GetTaxonAsync(ProposalTaxonId);
 
         if (taxon == null || string.IsNullOrWhiteSpace(taxon.VernacularName))
         {
@@ -167,8 +158,7 @@ public class ObservationModel : PageModel
             TimeStamp = DateTime.UtcNow
         };
 
-        _db.Proposals.Add(proposal);
-        await _db.SaveChangesAsync();
+        await _observationRepository.AddProposalAsync(proposal);
 
         return RedirectToPage("/Observation", new { id });
     }
