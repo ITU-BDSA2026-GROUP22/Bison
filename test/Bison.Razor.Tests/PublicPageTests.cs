@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Razor.Pages;
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Services;
 using Bison.Infrastructure.Models;
+using Bison.Infrastructure.Services;
 
 namespace Bison.Razor.Tests;
 
@@ -48,8 +48,11 @@ public class PublicPageTests
     {
         // Arrange
         PublicModel page = new PublicModel(
-        _db,
-        new TaxonFilterService());
+            new ObservationRepository(_db),
+            new AuthorRepository(_db),
+            new TaxonRepository(_db),
+            new TaxonFilterService()
+        );
 
         var claims = new List<Claim>
         {
@@ -88,8 +91,11 @@ public async Task OnPostAsync_EmptyTextDoesNotCreateObservation()
 {
     // Arrange
     PublicModel page = new PublicModel(
-        _db,
-        new TaxonFilterService());
+        new ObservationRepository(_db),
+        new AuthorRepository(_db),
+        new TaxonRepository(_db),
+        new TaxonFilterService()
+    );
 
     page.ObservationText = "";
 

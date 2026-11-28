@@ -1,5 +1,4 @@
-﻿
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -14,6 +13,7 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Core", "src\Bison.Core\Bison.Core.csproj", "{85B79C77-FBDC-4F37-9144-FEBBDB0119E3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Infrastructure", "src\Bison.Infrastructure\Bison.Infrastructure.csproj", "{38BD458B-09BB-43E2-8345-22A6750EDB4F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.E2ETests", "test\Bison.Razor.E2ETests\Bison.Razor.E2ETests.csproj", "{1732DC7A-A72C-4451-AB63-019090CE1327}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -40,11 +40,16 @@ Global
 		{38BD458B-09BB-43E2-8345-22A6750EDB4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{38BD458B-09BB-43E2-8345-22A6750EDB4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{38BD458B-09BB-43E2-8345-22A6750EDB4F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1732DC7A-A72C-4451-AB63-019090CE1327}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1732DC7A-A72C-4451-AB63-019090CE1327}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1732DC7A-A72C-4451-AB63-019090CE1327}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1732DC7A-A72C-4451-AB63-019090CE1327}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0F4E8FF2-A036-4C0A-BA39-1B70FDCD5F38} = {93D64228-D8C3-44E3-9700-6BE0AF6AC282}
 		{3675ED49-3A2A-4FDB-A780-9283677E9179} = {FFDDA8D2-8CEC-401E-8D1E-A0831A44BDB0}
 		{85B79C77-FBDC-4F37-9144-FEBBDB0119E3} = {93D64228-D8C3-44E3-9700-6BE0AF6AC282}
 		{38BD458B-09BB-43E2-8345-22A6750EDB4F} = {93D64228-D8C3-44E3-9700-6BE0AF6AC282}
+		{1732DC7A-A72C-4451-AB63-019090CE1327} = {FFDDA8D2-8CEC-401E-8D1E-A0831A44BDB0}
 	EndGlobalSection
 EndGlobal

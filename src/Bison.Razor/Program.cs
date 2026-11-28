@@ -13,9 +13,17 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/UserTimeline", "obs/{author}");
 });
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
+builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
+builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<ITaxonRepository, TaxonRepository>();
 
 
 string databasePath = Path.Combine(builder.Environment.ContentRootPath, "bison.db");
+string? databasePathFromSettings = builder.Configuration["BisonDatabasePath"];
+if (databasePathFromSettings != null)
+{
+    databasePath = databasePathFromSettings;
+}
 string connectionString = "Data Source=" + databasePath;
 
 builder.Services.AddDbContext<BisonDBContext>(options =>
@@ -41,7 +49,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     {
         UserManager<IdentityUser> userManager =context.HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
 
-        BisonDBContext db = context.HttpContext.RequestServices.GetRequiredService<BisonDBContext>();
+        IAuthorRepository authorRepository = context.HttpContext.RequestServices.GetRequiredService<IAuthorRepository>();
 
         if (context.Principal == null)
         {
@@ -55,9 +63,9 @@ builder.Services.ConfigureApplicationCookie(options =>
             return;
         }
 
-        bool authorExists = await db.Authors.AnyAsync(a => a.Email == user.Email);
+        Bison.Infrastructure.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
 
-        if (!authorExists)
+        if (existingAuthor == null)
         {
             Bison.Infrastructure.Models.Author author = new Bison.Infrastructure.Models.Author
             {
@@ -65,8 +73,7 @@ builder.Services.ConfigureApplicationCookie(options =>
                 Email = user.Email
             };
 
-            db.Authors.Add(author);
-            await db.SaveChangesAsync();
+            await authorRepository.AddAuthorAsync(author);
         }
     };
 });
