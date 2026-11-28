@@ -12,9 +12,12 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Public", "ob");
     options.Conventions.AddPageRoute("/UserTimeline", "obs/{author}");
 });
-builder.Services.AddScoped<IPostRepository, PostRepository>();
-builder.Services.AddScoped<IObservationService, ObservationService>();
+
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
+
+builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
+builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<ITaxonRepository, TaxonRepository>();
 
 string dataFolder = Path.GetFullPath(
     Path.Combine(builder.Environment.ContentRootPath, "../Bison.CSVDBService")
@@ -59,7 +62,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     {
         UserManager<IdentityUser> userManager =context.HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
 
-        BisonDBContext db = context.HttpContext.RequestServices.GetRequiredService<BisonDBContext>();
+        IAuthorRepository authorRepository = context.HttpContext.RequestServices.GetRequiredService<IAuthorRepository>();
 
         if (context.Principal == null)
         {
@@ -73,9 +76,9 @@ builder.Services.ConfigureApplicationCookie(options =>
             return;
         }
 
-        bool authorExists = await db.Authors.AnyAsync(a => a.Email == user.Email);
+        Bison.Razor.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
 
-        if (!authorExists)
+        if (existingAuthor == null)
         {
             Bison.Razor.Models.Author author = new Bison.Razor.Models.Author
             {
@@ -83,8 +86,7 @@ builder.Services.ConfigureApplicationCookie(options =>
                 Email = user.Email
             };
 
-            db.Authors.Add(author);
-            await db.SaveChangesAsync();
+            await authorRepository.AddAuthorAsync(author);
         }
     };
 });
