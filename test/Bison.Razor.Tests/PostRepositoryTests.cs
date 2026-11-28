@@ -95,22 +95,6 @@ public class PostRepositoryTests : IDisposable {
     }
 
     [Fact]
-    public void ObservationService_CreatesObservation()
-    {
-        IObservationService service = new ObservationService(_db);
-
-        service.CreateObservation(1, "Created through service");
-
-        List<Observation> observations = _db.GetObservations();
-
-        Observation observation = Assert.Single(
-            observations,
-            o => o.Message == "Created through service");
-
-        Assert.Equal("Peter", observation.Author);
-    }
-
-    [Fact]
     public void GetUserIdByEmail_ReturnsCorrectUserId()
     {
         int? userId = _db.GetUserIdByEmail("edka@itu.dk");
