@@ -1,0 +1,43 @@
+@page "/{author}/achievements"
+@model Bison.Razor.Pages.UserAchievementsModel
+@{
+    ViewData["Title"] = "Bison";
+    Layout = "Shared/_Layout";
+}
+
+<div>
+    <h2> @Model.Author's Achievements </h2>
+
+    <p>
+        <a href="/@Model.Author">Back to @Model.Author's observations</a>
+    </p>
+
+    @if (Model.Achievements.Any())
+    {
+        <ul class="achievements">
+            @foreach (var status in Model.Achievements)
+            {
+                @if (status.Progress.IsUnlocked)
+                {
+                    <li class="unlocked">
+                        <strong>@status.Achievement.Title</strong>
+                        @status.Achievement.Description
+                        <small>(@status.Progress.Current / @status.Progress.Required)</small>
+                    </li>
+                }
+                else
+                {
+                    <li class="locked">
+                        <strong>@status.Achievement.Title</strong>
+                        @status.Achievement.Description
+                        <small>(@status.Progress.Current / @status.Progress.Required)</small>
+                    </li>
+                }
+            }
+        </ul>
+    }
+    else
+    {
+        <em>There are no achievements to show.</em>
+    }
+</div>

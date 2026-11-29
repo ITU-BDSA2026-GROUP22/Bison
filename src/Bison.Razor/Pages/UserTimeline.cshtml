@@ -7,22 +7,11 @@
 }
 
 <div>
-    @if (Model.Achievements.Any())
-    {
-        <h2> @routeName's Achievements </h2>
-        <ul class="achievements">
-            @foreach (var status in Model.Achievements)
-            {
-                <li class="@(status.Progress.IsUnlocked ? "unlocked" : "locked")">
-                    <strong>@status.Achievement.Title</strong>
-                    @status.Achievement.Description
-                    <small>(@status.Progress.Current / @status.Progress.Required)</small>
-                </li>
-            }
-        </ul>
-    }
-
     <h2> @routeName's Observations </h2>
+
+    <p>
+        <a href="/@routeName/achievements">View @routeName's achievements</a>
+    </p>
 
     @if (Model.Observations.Any())
     {
