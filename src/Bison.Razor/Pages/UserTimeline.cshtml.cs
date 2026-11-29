@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Bison.Razor.Models;
+using Bison.Infrastructure.Models;
 
 
 namespace Bison.Razor.Pages;
 
 public class UserTimelineModel : PageModel
 {
-    private readonly IObservationRepository _observationRepository;    private readonly int _pageSize = 32;
+    private readonly IObservationRepository _observationRepository;
     public List<ObservationViewModel> Observations { get; set; } = new List<ObservationViewModel>();
     public int CurrentPage { get; set; } = 1;
     public bool HasNextPage { get; set; } = false;

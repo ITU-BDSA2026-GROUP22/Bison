@@ -21,7 +21,16 @@
 
         @if (Model.Observation.PictureId != null)
         {
-            <img class="observationpicture" src="/picture/@Model.Observation.PictureId" alt="Picture from the observation" />
+           <img class="observationpicture"
+         src="/picture/@Model.Observation.PictureId"
+         alt="Picture from the observation" />
+
+            @if (!string.IsNullOrEmpty(Model.Observation.PictureLicense))
+            {
+                <p>
+                    License: @Model.Observation.PictureLicense
+                </p>
+            }
         }
     </div>
 }
