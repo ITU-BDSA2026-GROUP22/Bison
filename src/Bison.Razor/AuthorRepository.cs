@@ -8,6 +8,8 @@ public interface IAuthorRepository
 {
     Task<Author?> GetAuthorByEmailAsync(string email);
 
+    Task<Author?> GetAuthorByNameAsync(string name);
+
     Task AddAuthorAsync(Author author);
 }
 
@@ -23,6 +25,11 @@ public class AuthorRepository : IAuthorRepository
     public async Task<Author?> GetAuthorByEmailAsync(string email)
     {
         return await _db.Authors.FirstOrDefaultAsync(a => a.Email == email);
+    }
+
+    public async Task<Author?> GetAuthorByNameAsync(string name)
+    {
+        return await _db.Authors.FirstOrDefaultAsync(a => a.Name == name);
     }
 
     public async Task AddAuthorAsync(Author author)

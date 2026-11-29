@@ -19,15 +19,18 @@ public class FixedProgressAchievement : IAchievement {
 
     public string? SeenAuthorName { get; private set; }
 
-    public AchievementProgress GetProgress(AchievementContext context) {
+    public Task<AchievementProgress> GetProgressAsync(AchievementContext context) {
         SeenAuthorName = context.AuthorName;
-        return new AchievementProgress(_current, _required);
+        AchievementProgress progress = new AchievementProgress(_current, _required);
+        return Task.FromResult(progress);
     }
 }
 
 public class AchievementServiceTests : IDisposable {
     private readonly string _databasePath;
     private readonly BisonDBContext _db;
+    private readonly AuthorRepository _authorRepository;
+    private readonly ObservationRepository _observationRepository;
 
     public AchievementServiceTests() {
         _databasePath = EFTestDatabase.CreatePath();
@@ -42,6 +45,9 @@ public class AchievementServiceTests : IDisposable {
         Author author = new Author { Name = "Alice", Email = "alice@example.com" };
         _db.Authors.Add(author);
         _db.SaveChanges();
+
+        _authorRepository = new AuthorRepository(_db);
+        _observationRepository = new ObservationRepository(_db);
     }
 
     public void Dispose() {
@@ -49,42 +55,46 @@ public class AchievementServiceTests : IDisposable {
         _db.Dispose();
     }
 
-    [Fact]
-    public void NoAchievementsGivesEmptyList() {
-        AchievementService service = new AchievementService(_db, new List<IAchievement>());
+    private AchievementService CreateService(List<IAchievement> achievements) {
+        return new AchievementService(_authorRepository, _observationRepository, achievements);
+    }
 
-        List<AchievementStatus> statuses = service.GetAchievementsForAuthor("Alice");
+    [Fact]
+    public async Task NoAchievementsGivesEmptyList() {
+        AchievementService service = CreateService(new List<IAchievement>());
+
+        List<AchievementStatus> statuses = await service.GetAchievementsForAuthorAsync("Alice");
 
         Assert.Empty(statuses);
     }
 
     [Fact]
-    public void UnknownAuthorGivesEmptyList() {
+    public async Task UnknownAuthorGivesEmptyList() {
         List<IAchievement> achievements = new List<IAchievement> { new FixedProgressAchievement(5, 1) };
-        AchievementService service = new AchievementService(_db, achievements);
+        AchievementService service = CreateService(achievements);
 
-        List<AchievementStatus> statuses = service.GetAchievementsForAuthor("Nobody");
+        List<AchievementStatus> statuses = await service.GetAchievementsForAuthorAsync("Nobody");
 
         Assert.Empty(statuses);
     }
 
     [Fact]
-    public void ReachedProgressIsUnlocked() {
+    public async Task ReachedProgressIsUnlocked() {
         List<IAchievement> achievements = new List<IAchievement> { new FixedProgressAchievement(3, 3) };
-        AchievementService service = new AchievementService(_db, achievements);
+        AchievementService service = CreateService(achievements);
 
-        List<AchievementStatus> statuses = service.GetAchievementsForAuthor("Alice");
+        List<AchievementStatus> statuses = await service.GetAchievementsForAuthorAsync("Alice");
 
         Assert.Single(statuses);
         Assert.True(statuses[0].Progress.IsUnlocked);
     }
 
     [Fact]
-    public void UnreachedProgressIsLocked() {
+    public async Task UnreachedProgressIsLocked() {
         List<IAchievement> achievements = new List<IAchievement> { new FixedProgressAchievement(2, 3) };
-        AchievementService service = new AchievementService(_db, achievements);
+        AchievementService service = CreateService(achievements);
 
-        List<AchievementStatus> statuses = service.GetAchievementsForAuthor("Alice");
+        List<AchievementStatus> statuses = await service.GetAchievementsForAuthorAsync("Alice");
 
         Assert.Single(statuses);
         Assert.False(statuses[0].Progress.IsUnlocked);
@@ -93,11 +103,11 @@ public class AchievementServiceTests : IDisposable {
     }
 
     [Fact]
-    public void AchievementReceivesTheAuthorInItsContext() {
+    public async Task AchievementReceivesTheAuthorInItsContext() {
         FixedProgressAchievement achievement = new FixedProgressAchievement(0, 1);
-        AchievementService service = new AchievementService(_db, new List<IAchievement> { achievement });
+        AchievementService service = CreateService(new List<IAchievement> { achievement });
 
-        service.GetAchievementsForAuthor("Alice");
+        await service.GetAchievementsForAuthorAsync("Alice");
 
         Assert.Equal("Alice", achievement.SeenAuthorName);
     }

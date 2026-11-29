@@ -44,7 +44,7 @@ public class UserTimelineModel : PageModel
 
         HasNextPage = page * _observationRepository.PageSize < totalObservations;
 
-        Achievements = _achievementService.GetAchievementsForAuthor(author);
+        Achievements = await _achievementService.GetAchievementsForAuthorAsync(author);
 
         return Page();
     }

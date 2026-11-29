@@ -1,35 +1,36 @@
-using Bison.Razor.Data;
 using Bison.Razor.Models;
 
 namespace Bison.Razor.Achievements;
 
 public class AchievementService
 {
-    private readonly BisonDBContext _db;
+    private readonly IAuthorRepository _authorRepository;
+    private readonly IObservationRepository _observationRepository;
     private readonly List<IAchievement> _achievements;
 
-    public AchievementService(BisonDBContext db, IEnumerable<IAchievement> achievements)
+    public AchievementService(IAuthorRepository authorRepository, IObservationRepository observationRepository, IEnumerable<IAchievement> achievements)
     {
-        _db = db;
+        _authorRepository = authorRepository;
+        _observationRepository = observationRepository;
         _achievements = new List<IAchievement>(achievements);
     }
 
-    public List<AchievementStatus> GetAchievementsForAuthor(string authorName)
+    public async Task<List<AchievementStatus>> GetAchievementsForAuthorAsync(string authorName)
     {
         List<AchievementStatus> statuses = new List<AchievementStatus>();
 
-        Author? author = _db.Authors.FirstOrDefault(a => a.Name == authorName);
+        Author? author = await _authorRepository.GetAuthorByNameAsync(authorName);
 
         if (author == null)
         {
             return statuses;
         }
 
-        AchievementContext context = new AchievementContext(author.AuthorId, author.Name, _db);
+        AchievementContext context = new AchievementContext(author.AuthorId, author.Name, _observationRepository);
 
         foreach (IAchievement achievement in _achievements)
         {
-            AchievementProgress progress = achievement.GetProgress(context);
+            AchievementProgress progress = await achievement.GetProgressAsync(context);
             AchievementStatus status = new AchievementStatus(achievement, progress);
             statuses.Add(status);
         }

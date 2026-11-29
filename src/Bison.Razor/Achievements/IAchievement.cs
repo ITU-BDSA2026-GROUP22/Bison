@@ -5,5 +5,5 @@ public interface IAchievement
     string Title { get; }
     string Description { get; }
 
-    AchievementProgress GetProgress(AchievementContext context);
+    Task<AchievementProgress> GetProgressAsync(AchievementContext context);
 }
