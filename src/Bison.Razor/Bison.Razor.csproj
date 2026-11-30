@@ -9,14 +9,16 @@
 
   <ItemGroup>
     <PackageReference Include="AspNet.Security.OAuth.GitHub" Version="8.3.0" />
-    <PackageReference Include="DafnyRuntime" Version="4.11.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.10" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.10" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Bison.SQLite\Bison.SQLite.csproj" />
+    <ProjectReference Include="..\Bison.Core\Bison.Core.csproj" />
+    <ProjectReference Include="..\Bison.Infrastructure\Bison.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

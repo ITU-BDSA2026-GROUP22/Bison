@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+    
 <head>
     <title>@ViewData["Title"]</title>
     <link href="/css/style.css" rel="stylesheet" type="text/css" />
@@ -18,6 +19,7 @@
             <a href="/@(User.Identity.Name)">My Observations</a> |
             <a href="/@(User.Identity.Name)/achievements">My Achievements</a> |
             <a href="/">Public Observations</a> |
+            <a asp-page="/AboutMe">About me</a> |
             <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/">
                 <button type="submit">Logout [@(User.Identity.Name)]</button>
             </form>

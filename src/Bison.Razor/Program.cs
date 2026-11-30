@@ -1,7 +1,7 @@
-using Bison.Razor.Data;
+using Bison.Infrastructure.Data;
+using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SimpleDB;
 using Bison.Razor;
 using Bison.Razor.Achievements;
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +13,6 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/Public", "ob");
     options.Conventions.AddPageRoute("/UserTimeline", "obs/{author}");
 });
-
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
 AchievementList.Register(builder.Services);
 builder.Services.AddScoped<AchievementService>();
@@ -22,17 +21,6 @@ builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ITaxonRepository, TaxonRepository>();
 
-string dataFolder = Path.GetFullPath(
-    Path.Combine(builder.Environment.ContentRootPath, "../Bison.CSVDBService")
-);
-
-builder.Services.AddSingleton<IDatabaseRepository<Comment>>(
-    new CSVDatabase<Comment>(Path.Combine(dataFolder, "comments.csv"))
-);
-
-builder.Services.AddSingleton<IDatabaseRepository<Proposal>>(
-    new CSVDatabase<Proposal>(Path.Combine(dataFolder, "proposals.csv"))
-);
 
 string databasePath = Path.Combine(builder.Environment.ContentRootPath, "bison.db");
 string? databasePathFromSettings = builder.Configuration["BisonDatabasePath"];
@@ -79,11 +67,11 @@ builder.Services.ConfigureApplicationCookie(options =>
             return;
         }
 
-        Bison.Razor.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
+        Bison.Infrastructure.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
 
         if (existingAuthor == null)
         {
-            Bison.Razor.Models.Author author = new Bison.Razor.Models.Author
+            Bison.Infrastructure.Models.Author author = new Bison.Infrastructure.Models.Author
             {
                 Name = user.UserName ?? user.Email,
                 Email = user.Email

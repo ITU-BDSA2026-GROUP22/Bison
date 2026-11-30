@@ -64,7 +64,7 @@ public class ObservationUiTests
 
         await Assertions.Expect(page.GetByLabel("Observation text")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByLabel("Species")).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByLabel("Picture")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Picture" })).ToBeVisibleAsync();
         await Assertions.Expect(page.Locator("input[value='Observe']")).ToBeVisibleAsync();
     }
 
@@ -148,10 +148,12 @@ public class ObservationUiTests
         FilePayload picture = new FilePayload();
         picture.Name = "bison.png";
         picture.MimeType = "image/png";
-        picture.Buffer = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0 };
+        picture.Buffer = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=");
 
         await page.GetByLabel("Observation text").FillAsync(observationText);
-        await page.GetByLabel("Picture").SetInputFilesAsync(picture);
+        await page.Locator("#PictureFile").SetInputFilesAsync(picture);
+        await page.GetByLabel("Picture license").SelectOptionAsync(new SelectOptionValue { Label = "CC BY 4.0" });
+
         await page.Locator("input[value='Observe']").ClickAsync();
 
         ILocator myObservation = page.Locator("#messagelist li", new PageLocatorOptions { HasText = observationText });
@@ -171,7 +173,7 @@ public class ObservationUiTests
         textFile.Buffer = System.Text.Encoding.UTF8.GetBytes("this is not a picture");
 
         await page.GetByLabel("Observation text").FillAsync(observationText);
-        await page.GetByLabel("Picture").SetInputFilesAsync(textFile);
+        await page.Locator("#PictureFile").SetInputFilesAsync(textFile);
         await page.Locator("input[value='Observe']").ClickAsync();
 
         await Assertions.Expect(page.GetByText("The picture has to be a jpeg or a png file of max 2 MB")).ToBeVisibleAsync();

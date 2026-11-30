@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 //using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-//using Bison.Razor.Data;
-using Bison.Razor.Models;
+//using Bison.Infrastructure.Data;
+using Bison.Infrastructure.Models;
+using Bison.Infrastructure.Services;
 
 namespace Bison.Razor.Pages;
 
@@ -18,6 +19,8 @@ public class PublicModel : PageModel
     public int TaxonId { get; set; }
     [BindProperty]
     public IFormFile? PictureFile { get; set; }
+    [BindProperty]
+    public string? PictureLicense { get; set; } = "";
     public List<Taxon> Taxons { get; set; } = new();
 
     //private readonly IObservationService _service;
@@ -98,11 +101,34 @@ public async Task<IActionResult> OnPostAsync()
 {
     Picture? picture = null;
 
-    if (PictureFile != null) {
+    if (PictureFile != null)
+    {
         picture = await PictureUpload.ReadAsync(PictureFile);
 
-        if (picture == null) {
+        if (picture == null)
+        {
             ModelState.AddModelError(nameof(PictureFile), PictureUpload.ErrorMessage);
+        }
+
+        string[] allowedLicenses =
+        {
+            "CC BY 4.0",
+            "CC BY-SA 4.0",
+            "CC BY-ND 4.0",
+            "CC BY-NC 4.0",
+            "CC BY-NC-SA 4.0",
+            "CC BY-NC-ND 4.0"
+        };
+
+        if (!allowedLicenses.Contains(PictureLicense))
+        {
+            ModelState.AddModelError(nameof(PictureLicense),
+                "Please select a valid license.");
+        }
+
+        if (picture != null && allowedLicenses.Contains(PictureLicense))
+        {
+            picture.License = PictureLicense;
         }
     }
 

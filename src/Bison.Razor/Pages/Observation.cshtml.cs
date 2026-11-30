@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-using Bison.Razor.Data;
-using Bison.Razor.DTOs;
-using Bison.Razor.Models;
+using Bison.Infrastructure.Data;
+using Bison.Core.DTOs;
+using Bison.Infrastructure.Models;
 
 namespace Bison.Razor.Pages;
 
@@ -48,7 +48,8 @@ public class ObservationModel : PageModel
             Username = observation.Author.Name,
             Text = observation.Text,
             PubDate = new DateTimeOffset(observation.TimeStamp).ToUnixTimeSeconds(),
-            PictureId = observation.PictureId
+            PictureId = observation.PictureId,
+            PictureLicense = observation.Picture?.License
         };
 
         Comments = observation.Comments.Select(comment => new CommentDTO
