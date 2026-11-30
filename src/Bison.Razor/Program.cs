@@ -3,6 +3,7 @@ using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Bison.Razor;
+using Bison.Razor.Achievements;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -13,6 +14,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AddPageRoute("/UserTimeline", "obs/{author}");
 });
 builder.Services.AddScoped<ITaxonFilterService, TaxonFilterService>();
+AchievementList.Register(builder.Services);
+builder.Services.AddScoped<AchievementService>();
+
 builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ITaxonRepository, TaxonRepository>();

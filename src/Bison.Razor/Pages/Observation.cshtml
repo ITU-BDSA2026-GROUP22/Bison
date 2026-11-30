@@ -11,7 +11,7 @@
         <h2>Observation</h2>
 
         <p>
-            <strong>@Model.Observation.Username</strong>
+            <strong><a href="/@Model.Observation.Username">@Model.Observation.Username</a></strong>
             @Model.Observation.Text
 
             <small>
@@ -72,7 +72,7 @@ else
         @foreach (var proposal in Model.Proposals)
         {
             <li>
-                <strong>@proposal.Author</strong>
+                <strong><a href="/@proposal.Author">@proposal.Author</a></strong>
                 proposed taxon @proposal.TaxonId
                 <small>
                     — @Model.FormatDate(proposal.Timestamp) UTC
@@ -112,7 +112,7 @@ else
         @foreach (var comment in Model.Comments)
         {
             <li>
-                <strong>@comment.Author:</strong>
+                <strong><a href="/@comment.Author">@comment.Author</a>:</strong>
                 @comment.Message
                 <small>
                     — @Model.FormatDate(comment.Timestamp) UTC
