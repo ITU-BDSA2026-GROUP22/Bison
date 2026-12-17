@@ -1,6 +1,6 @@
 using Bison.Razor.Achievements;
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Razor.Tests;

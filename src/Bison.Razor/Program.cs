@@ -67,11 +67,11 @@ builder.Services.ConfigureApplicationCookie(options =>
             return;
         }
 
-        Bison.Infrastructure.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
+        Bison.Core.Models.Author? existingAuthor = await authorRepository.GetAuthorByEmailAsync(user.Email);
 
         if (existingAuthor == null)
         {
-            Bison.Infrastructure.Models.Author author = new Bison.Infrastructure.Models.Author
+            Bison.Core.Models.Author author = new Bison.Core.Models.Author
             {
                 Name = user.UserName ?? user.Email,
                 Email = user.Email

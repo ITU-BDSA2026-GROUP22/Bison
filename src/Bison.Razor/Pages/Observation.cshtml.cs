@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using Bison.Infrastructure.Data;
 using Bison.Core.DTOs;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 
 namespace Bison.Razor.Pages;
 

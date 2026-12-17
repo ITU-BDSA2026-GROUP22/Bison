@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 //using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 //using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Bison.Infrastructure.Services;
 
 namespace Bison.Razor.Pages;

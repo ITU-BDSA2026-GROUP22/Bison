@@ -1,4 +1,4 @@
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Bison.Verified;
 namespace Bison.Infrastructure.Services;
 

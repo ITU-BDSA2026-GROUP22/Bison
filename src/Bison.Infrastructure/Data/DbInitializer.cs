@@ -1,4 +1,4 @@
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using System;
 using System.Linq;
 using System.Collections.Generic;
