@@ -1,19 +1,19 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Bison.Infrastructure.Data;
 using Bison.Core.Models;
+using Bison.Core.Repositories;
 
 namespace Bison.Razor.Pages;
 
 public class PictureModel : PageModel {
-    private readonly BisonDBContext _db;
+    private readonly IObservationRepository _observationRepository;
 
-    public PictureModel(BisonDBContext db) {
-        _db = db;
+    public PictureModel(IObservationRepository observationRepository) {
+        _observationRepository = observationRepository;
     }
 
     public async Task<IActionResult> OnGetAsync(int id) {
-        Picture? picture = await _db.Pictures.FindAsync(id);
+        Picture? picture = await _observationRepository.GetPictureAsync(id);
 
         if (picture == null) {
             return NotFound();
