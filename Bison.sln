@@ -13,6 +13,7 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Core", "src\Bison.Core\Bison.Core.csproj", "{85B79C77-FBDC-4F37-9144-FEBBDB0119E3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Infrastructure", "src\Bison.Infrastructure\Bison.Infrastructure.csproj", "{38BD458B-09BB-43E2-8345-22A6750EDB4F}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bison.Razor.E2ETests", "test\Bison.Razor.E2ETests\Bison.Razor.E2ETests.csproj", "{1732DC7A-A72C-4451-AB63-019090CE1327}"
 EndProject
 Global

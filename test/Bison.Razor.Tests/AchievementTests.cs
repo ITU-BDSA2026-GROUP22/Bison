@@ -1,6 +1,8 @@
+using Bison.Core.Repositories;
+using Bison.Infrastructure.Repositories;
 using Bison.Razor.Achievements;
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
