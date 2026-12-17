@@ -9,4 +9,6 @@ public interface IAuthorRepository
     Task<Author?> GetAuthorByNameAsync(string name);
 
     Task AddAuthorAsync(Author author);
+
+    Task ForgetAuthorAsync(int authorId, bool keepObservations);
 }

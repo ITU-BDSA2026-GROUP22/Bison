@@ -26,7 +26,7 @@ public class ObservationRepository : IObservationRepository
             .ToListAsync();
     }
 
-    // One page of an author's observations, newest first. Pages start at 1.
+    // One page of an author's observations newest first. Pages start at 1.
     public async Task<List<Observation>> GetObservationsFromAuthorAsync(string authorName, int page)
     {
         return await _db.Observations
@@ -80,5 +80,31 @@ public class ObservationRepository : IObservationRepository
     public async Task<Picture?> GetPictureAsync(int id)
     {
         return await _db.Pictures.FindAsync(id);
+    }
+
+    public async Task<List<Observation>> GetObservationsByAuthorIdAsync(int authorId)
+    {
+        return await _db.Observations
+            .Include(o => o.Taxon)
+            .Where(o => o.AuthorId == authorId)
+            .OrderByDescending(o => o.TimeStamp)
+            .ToListAsync();
+    }
+
+    public async Task<List<Comment>> GetCommentsByAuthorIdAsync(int authorId)
+    {
+        return await _db.Comments
+            .Where(c => c.AuthorId == authorId)
+            .OrderByDescending(c => c.TimeStamp)
+            .ToListAsync();
+    }
+
+    public async Task<List<Proposal>> GetProposalsByAuthorIdAsync(int authorId)
+    {
+        return await _db.Proposals
+            .Include(p => p.Taxon)
+            .Where(p => p.AuthorId == authorId)
+            .OrderByDescending(p => p.TimeStamp)
+            .ToListAsync();
     }
 }

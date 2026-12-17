@@ -23,4 +23,10 @@ public interface IObservationRepository
     Task AddProposalAsync(Proposal proposal);
 
     Task<Picture?> GetPictureAsync(int id);
+
+    Task<List<Observation>> GetObservationsByAuthorIdAsync(int authorId);
+
+    Task<List<Comment>> GetCommentsByAuthorIdAsync(int authorId);
+
+    Task<List<Proposal>> GetProposalsByAuthorIdAsync(int authorId);
 }
