@@ -1,31 +1,9 @@
 using Bison.Infrastructure.Data;
 using Bison.Core.Models;
+using Bison.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bison.Razor;
-
-public interface IObservationRepository
-{
-    int PageSize { get; }
-
-    Task<List<Observation>> GetAllObservationsAsync();
-
-    Task<List<Observation>> GetObservationsFromAuthorAsync(string authorName, int page);
-
-    Task<int> CountObservationsFromAuthorAsync(string authorName);
-
-    Task<int> CountProposalsFromAuthorAsync(string authorName);
-
-    Task<Observation?> GetObservationAsync(int id);
-
-    Task AddObservationAsync(Observation observation);
-
-    Task AddCommentAsync(Comment comment);
-
-    Task AddProposalAsync(Proposal proposal);
-
-    Task<Picture?> GetPictureAsync(int id);
-}
+namespace Bison.Infrastructure.Repositories;
 
 public class ObservationRepository : IObservationRepository
 {

@@ -1,3 +1,5 @@
+using Bison.Core.Repositories;
+using Bison.Infrastructure.Repositories;
 using Bison.Infrastructure.Data;
 using Bison.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;

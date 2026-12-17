@@ -7,6 +7,8 @@ using Bison.Infrastructure.Data;
 using Bison.Core.DTOs;
 using Bison.Core.Models;
 
+using Bison.Core.Repositories;
+
 namespace Bison.Razor.Pages;
 
 public class ObservationModel : PageModel

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Bison.Core.Models;
 
 
+using Bison.Core.Repositories;
+
 namespace Bison.Razor.Pages;
 
 public class UserTimelineModel : PageModel

@@ -1,17 +1,9 @@
 using Bison.Infrastructure.Data;
 using Bison.Core.Models;
+using Bison.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bison.Razor;
-
-public interface IAuthorRepository
-{
-    Task<Author?> GetAuthorByEmailAsync(string email);
-
-    Task<Author?> GetAuthorByNameAsync(string name);
-
-    Task AddAuthorAsync(Author author);
-}
+namespace Bison.Infrastructure.Repositories;
 
 public class AuthorRepository : IAuthorRepository
 {

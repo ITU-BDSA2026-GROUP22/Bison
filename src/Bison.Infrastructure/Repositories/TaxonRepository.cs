@@ -1,15 +1,9 @@
 using Bison.Infrastructure.Data;
 using Bison.Core.Models;
+using Bison.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bison.Razor;
-
-public interface ITaxonRepository
-{
-    Task<Taxon?> GetTaxonAsync(int taxonId);
-
-    Task<List<Taxon>> GetTaxonsWithNamesAsync();
-}
+namespace Bison.Infrastructure.Repositories;
 
 public class TaxonRepository : ITaxonRepository
 {
