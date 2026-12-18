@@ -8,7 +8,7 @@ public class UserAchievementsModel : PageModel
 {
     private readonly AchievementService _achievementService;
     public string Author { get; set; } = "";
-    public List<AchievementStatus> Achievements { get; set; } = new List<AchievementStatus>();
+    public List<AchievementGroup> Groups { get; set; } = new List<AchievementGroup>();
 
     public UserAchievementsModel(AchievementService achievementService)
     {
@@ -18,7 +18,7 @@ public class UserAchievementsModel : PageModel
     public async Task<ActionResult> OnGetAsync(string author)
     {
         Author = author;
-        Achievements = await _achievementService.GetAchievementsForAuthorAsync(author);
+        Groups = await _achievementService.GetAchievementGroupsForAuthorAsync(author);
         return Page();
     }
 }

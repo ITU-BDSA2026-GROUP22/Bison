@@ -16,6 +16,12 @@ public interface IObservationRepository
 
     Task<int> CountProposalsFromAuthorAsync(string authorName);
 
+    Task<int> CountCommentsFromAuthorAsync(string authorName);
+
+    Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName);
+
+    Task<int> CountDifferentTaxaFromAuthorAsync(string authorName);
+
     Task<Observation?> GetObservationAsync(int id);
 
     Task AddObservationAsync(Observation observation);
@@ -68,6 +74,25 @@ public class ObservationRepository : IObservationRepository
     public async Task<int> CountProposalsFromAuthorAsync(string authorName)
     {
         return await _db.Proposals.CountAsync(p => p.Author.Name == authorName);
+    }
+
+    public async Task<int> CountCommentsFromAuthorAsync(string authorName)
+    {
+        return await _db.Comments.CountAsync(c => c.Author.Name == authorName);
+    }
+
+    public async Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName)
+    {
+        return await _db.Observations.CountAsync(o => o.Author.Name == authorName && o.PictureId != null);
+    }
+
+    public async Task<int> CountDifferentTaxaFromAuthorAsync(string authorName)
+    {
+        return await _db.Observations
+            .Where(o => o.Author.Name == authorName)
+            .Select(o => o.TaxonId)
+            .Distinct()
+            .CountAsync();
     }
 
     public async Task<Observation?> GetObservationAsync(int id)

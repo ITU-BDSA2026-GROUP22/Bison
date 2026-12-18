@@ -37,4 +37,34 @@ public class AchievementService
 
         return statuses;
     }
+
+    public async Task<List<AchievementGroup>> GetAchievementGroupsForAuthorAsync(string authorName)
+    {
+        List<AchievementStatus> statuses = await GetAchievementsForAuthorAsync(authorName);
+        List<AchievementGroup> groups = new List<AchievementGroup>();
+
+        foreach (AchievementStatus status in statuses)
+        {
+            string groupName = status.Achievement.Group;
+            AchievementGroup? matchingGroup = null;
+
+            foreach (AchievementGroup group in groups)
+            {
+                if (group.Name == groupName)
+                {
+                    matchingGroup = group;
+                }
+            }
+
+            if (matchingGroup == null)
+            {
+                matchingGroup = new AchievementGroup(groupName);
+                groups.Add(matchingGroup);
+            }
+
+            matchingGroup.Tiers.Add(status);
+        }
+
+        return groups;
+    }
 }

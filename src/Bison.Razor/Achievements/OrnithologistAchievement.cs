@@ -4,11 +4,21 @@ public class OrnithologistAchievement : IAchievement
 {
     private readonly string _tierName;
     private readonly int _requiredProposals;
+    private readonly string _iconPath;
 
-    public OrnithologistAchievement(string tierName, int requiredProposals)
+    public OrnithologistAchievement(string tierName, int requiredProposals, string iconPath)
     {
         _tierName = tierName;
         _requiredProposals = requiredProposals;
+        _iconPath = iconPath;
+    }
+
+    public string Group
+    {
+        get
+        {
+            return "Ornithologist";
+        }
     }
 
     public string Title
@@ -31,6 +41,14 @@ public class OrnithologistAchievement : IAchievement
             {
                 return "Post " + _requiredProposals + " proposals";
             }
+        }
+    }
+
+    public string IconPath
+    {
+        get
+        {
+            return _iconPath;
         }
     }
 
