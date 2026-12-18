@@ -12,29 +12,48 @@
         <a href="/@Model.Author">Back to @Model.Author's observations</a>
     </p>
 
-    @if (Model.Achievements.Any())
+    @if (Model.Groups.Any())
     {
-        <ul class="achievements">
-            @foreach (var status in Model.Achievements)
-            {
-                @if (status.Progress.IsUnlocked)
+        @foreach (var group in Model.Groups)
+        {
+            <div class="achievementgroup">
+                <h3>@group.Name</h3>
+
+                <ul class="achievements">
+                    @foreach (var status in group.VisibleTiers)
+                    {
+                        @if (status.Progress.IsUnlocked)
+                        {
+                            <li class="unlocked">
+                                <img class="achievementicon" src="@status.Achievement.IconPath" alt="@status.Achievement.Title icon" />
+                                <div class="achievementtext">
+                                    <strong>@status.Achievement.Title</strong>
+                                    <span>@status.Achievement.Description</span>
+                                    <span class="achievementdone">Unlocked!</span>
+                                </div>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="locked">
+                                <img class="achievementicon" src="@status.Achievement.IconPath" alt="@status.Achievement.Title icon" />
+                                <div class="achievementtext">
+                                    <strong>@status.Achievement.Title</strong>
+                                    <span>@status.Achievement.Description</span>
+                                    <progress value="@status.Progress.Current" max="@status.Progress.Required"></progress>
+                                    <small>@status.Progress.Current / @status.Progress.Required</small>
+                                </div>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                @if (group.HiddenTierCount > 0)
                 {
-                    <li class="unlocked">
-                        <strong>@status.Achievement.Title</strong>
-                        @status.Achievement.Description
-                        <small>(@status.Progress.Current / @status.Progress.Required)</small>
-                    </li>
+                    <p class="hiddentiers">@group.HiddenTierCount more tiers to discover</p>
                 }
-                else
-                {
-                    <li class="locked">
-                        <strong>@status.Achievement.Title</strong>
-                        @status.Achievement.Description
-                        <small>(@status.Progress.Current / @status.Progress.Required)</small>
-                    </li>
-                }
-            }
-        </ul>
+            </div>
+        }
     }
     else
     {
