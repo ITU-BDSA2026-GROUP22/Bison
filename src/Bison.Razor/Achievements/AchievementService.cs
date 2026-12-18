@@ -1,4 +1,6 @@
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
+
+using Bison.Core.Repositories;
 
 namespace Bison.Razor.Achievements;
 

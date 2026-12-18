@@ -1,4 +1,4 @@
-module {:extern "Bison.Infrastructure.Models"} Models {
+module {:extern "Bison.Core.Models"} Models {
 
   class {:extern} Taxon {
     function {:extern "IsSubTaxon"} isSubTaxon(ancestor: Taxon): bool

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 
 namespace Bison.Razor.Tests;
 

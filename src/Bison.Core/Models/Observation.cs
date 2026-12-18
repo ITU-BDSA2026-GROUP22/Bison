@@ -1,4 +1,4 @@
-namespace Bison.Infrastructure.Models;
+namespace Bison.Core.Models;
 
 public class Observation : Post
 {
