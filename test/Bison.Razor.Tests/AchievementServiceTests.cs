@@ -58,7 +58,7 @@ public class AchievementServiceTests : IDisposable {
     }
 
     private AchievementService CreateService(List<IAchievement> achievements) {
-        return new AchievementService(_authorRepository, _observationRepository, achievements);
+        return new AchievementService(_authorRepository, _observationRepository, new ProposalRepository(_db), achievements);
     }
 
     [Fact]

@@ -22,6 +22,8 @@ builder.Services.AddScoped<AchievementService>();
 builder.Services.AddScoped<IObservationRepository, ObservationRepository>();
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ITaxonRepository, TaxonRepository>();
+builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+builder.Services.AddScoped<IProposalRepository, ProposalRepository>();
 
 
 string databasePath = Path.Combine(builder.Environment.ContentRootPath, "bison.db");
