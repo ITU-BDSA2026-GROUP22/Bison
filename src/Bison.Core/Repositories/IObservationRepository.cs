@@ -12,6 +12,10 @@ public interface IObservationRepository
 
     Task<int> CountObservationsFromAuthorAsync(string authorName);
 
+    Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName);
+
+    Task<int> CountDifferentTaxaFromAuthorAsync(string authorName);
+
     Task<Observation?> GetObservationAsync(int id);
 
     Task AddObservationAsync(Observation observation);
