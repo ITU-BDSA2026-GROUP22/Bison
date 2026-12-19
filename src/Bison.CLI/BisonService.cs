@@ -33,7 +33,8 @@ public class BisonService
         NewObservationRequest request = new NewObservationRequest(
         Environment.UserName,
         message,
-        DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+        DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+        location
     );
 
         HttpResponseMessage response = await client.PostAsJsonAsync("observation", request);
