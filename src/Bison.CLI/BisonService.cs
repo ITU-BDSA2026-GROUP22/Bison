@@ -10,7 +10,12 @@ public class BisonService
     public BisonService()
     {
         client = new HttpClient();
-        client.BaseAddress = new Uri("http://localhost:5257");
+        
+        string? serviceUrl = Environment.GetEnvironmentVariable("BISON_SERVICE_URL");
+        if (serviceUrl == null) {
+            serviceUrl = "http://localhost:5257";
+        }
+        client.BaseAddress = new Uri(serviceUrl);
 
         client.DefaultRequestHeaders.Accept.Clear();
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));

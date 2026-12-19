@@ -110,7 +110,7 @@ public class EndToEndTests
 
         try
         {
-            string dbFile = Path.Combine(tempDirectory.FullName, "bison_observe_cli_db.csv");
+            string dbFile = Path.Combine(tempDirectory.FullName, "observations.csv");
             SimpleDB.CSVDatabase<Observation> seedDatabase = new SimpleDB.CSVDatabase<Observation>(dbFile);
             seedDatabase.Store(new Observation(1, "Ted", "Who even reads these test messages", 6969));
 
@@ -147,7 +147,7 @@ public class EndToEndTests
 
             RunCli(tempDirectory.FullName, url, "observe", "Penguin");
 
-            string dbFile = Path.Combine(tempDirectory.FullName, "bison_observe_cli_db.csv");
+            string dbFile = Path.Combine(tempDirectory.FullName, "observations.csv");
             SimpleDB.CSVDatabase<Observation> database = new SimpleDB.CSVDatabase<Observation>(dbFile);
             Observation stored = Assert.Single(database.Read());
 
