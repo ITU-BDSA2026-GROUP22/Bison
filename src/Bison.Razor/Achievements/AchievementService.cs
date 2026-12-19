@@ -8,12 +8,14 @@ public class AchievementService
 {
     private readonly IAuthorRepository _authorRepository;
     private readonly IObservationRepository _observationRepository;
+    private readonly IProposalRepository _proposalRepository;
     private readonly List<IAchievement> _achievements;
 
-    public AchievementService(IAuthorRepository authorRepository, IObservationRepository observationRepository, IEnumerable<IAchievement> achievements)
+    public AchievementService(IAuthorRepository authorRepository, IObservationRepository observationRepository, IProposalRepository proposalRepository, IEnumerable<IAchievement> achievements)
     {
         _authorRepository = authorRepository;
         _observationRepository = observationRepository;
+        _proposalRepository = proposalRepository;
         _achievements = new List<IAchievement>(achievements);
     }
 
@@ -28,7 +30,7 @@ public class AchievementService
             return statuses;
         }
 
-        AchievementContext context = new AchievementContext(author.AuthorId, author.Name, _observationRepository);
+        AchievementContext context = new AchievementContext(author.AuthorId, author.Name, _observationRepository, _proposalRepository);
 
         foreach (IAchievement achievement in _achievements)
         {

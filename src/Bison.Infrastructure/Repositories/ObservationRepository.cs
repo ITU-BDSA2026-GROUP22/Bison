@@ -82,6 +82,8 @@ public class ObservationRepository : IObservationRepository
         return await _db.Pictures.FindAsync(id);
     }
 
+    // All observations by a specific author, newest first. Used for the "Forget Author" feature.
+
     public async Task<List<Observation>> GetObservationsByAuthorIdAsync(int authorId)
     {
         return await _db.Observations

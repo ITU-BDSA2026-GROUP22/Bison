@@ -17,6 +17,8 @@ public class AboutMeModel : PageModel
     private readonly IObservationRepository _observationRepository;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly ICommentRepository _commentRepository;
+    private readonly IProposalRepository _proposalRepository;
 
 
     public string UserName { get; set; } = "";
@@ -31,11 +33,15 @@ public class AboutMeModel : PageModel
     public AboutMeModel(
         IAuthorRepository authorRepository,
         IObservationRepository observationRepository,
+        ICommentRepository commentRepository,
+        IProposalRepository proposalRepository,
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager)
         {
             _authorRepository = authorRepository;
             _observationRepository = observationRepository;
+            _commentRepository = commentRepository;
+            _proposalRepository = proposalRepository;
             _userManager = userManager;
             _signInManager = signInManager;
         }
@@ -61,8 +67,8 @@ public class AboutMeModel : PageModel
         }
 
         Observations = await _observationRepository.GetObservationsByAuthorIdAsync(Author.AuthorId);
-        Comments = await _observationRepository.GetCommentsByAuthorIdAsync(Author.AuthorId);
-        Proposals = await _observationRepository.GetProposalsByAuthorIdAsync(Author.AuthorId);
+        Comments = await _commentRepository.GetCommentsByAuthorIdAsync(Author.AuthorId);
+        Proposals = await _proposalRepository.GetProposalsByAuthorIdAsync(Author.AuthorId);
     }
 
     [BindProperty]
