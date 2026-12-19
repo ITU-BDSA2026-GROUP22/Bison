@@ -2,16 +2,21 @@ using System.Net;
 using System.Net.Http.Json;
 using SimpleDB;
 
+[Collection("Web service tests")]
 public class FuzzE2ETests
 {
-    private const string BaseUrl = "http://localhost:5257";
+    private readonly string baseUrl;
+
+    public FuzzE2ETests(WebServiceFixture fixture) {
+        baseUrl = fixture.Url;
+    }
 
     [Fact]
     public async Task FuzzTest_ObservationsCommentsAndProposals()
     {
         using HttpClient client = new HttpClient
         {
-            BaseAddress = new Uri(BaseUrl)
+            BaseAddress = new Uri(baseUrl)
         };
 
         Random random = new Random(12345);

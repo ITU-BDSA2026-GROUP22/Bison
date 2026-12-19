@@ -1,5 +1,6 @@
 using SimpleDB;
 
+[Collection("Web service tests")]
 public class BisonServiceTests
 {
     [Fact]

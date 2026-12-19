@@ -1,5 +1,6 @@
 ﻿using SimpleDB;
 
+[Collection("Web service tests")]
 public class LocationTests
 {
     // Integration test:
@@ -10,17 +11,17 @@ public class LocationTests
     {
         BisonService service = new BisonService();
 
-        await service.AddObservation("Heron", "Copenhagen");
+        await service.AddObservation("Heron", "Roskilde");
         await service.AddObservation("Penguin", "Oelstykke");
 
         // Lowercase to test case-insensitive filtering
         IEnumerable<Observation> result =
-            await service.ReadObservationsAt("copenhagen");
+            await service.ReadObservationsAt("roskilde");
 
         Observation observation = Assert.Single(result);
 
         Assert.Equal("Heron", observation.Message);
-        Assert.Equal("Copenhagen", observation.Location);
+        Assert.Equal("Roskilde", observation.Location);
     }
 
     // Integration test:

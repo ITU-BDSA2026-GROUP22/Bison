@@ -29,7 +29,7 @@ public class EndToEndTests
     private static string GetDllPath(string projectName) =>
         Path.Combine(GetRepositoryRoot(), "src", projectName, "bin", Config, "net8.0", $"{projectName}.dll");
 
-    private static int GetFreePort()
+    public static int GetFreePort()
     {
         TcpListener listener = new TcpListener(System.Net.IPAddress.Loopback, 0);
         listener.Start();
@@ -38,7 +38,7 @@ public class EndToEndTests
         return port;
     }
 
-    private static Process StartService(string workingDirectory, string url)
+    public static Process StartService(string workingDirectory, string url)
     {
         ProcessStartInfo startInfo = new ProcessStartInfo
         {
