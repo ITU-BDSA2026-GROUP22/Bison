@@ -39,7 +39,7 @@ public class AchievementTests : IDisposable {
 
     private AchievementContext ContextFor(Author author) {
         ObservationRepository observationRepository = new ObservationRepository(_db);
-        return new AchievementContext(author.AuthorId, author.Name, observationRepository);
+        return new AchievementContext(author.AuthorId, author.Name, observationRepository, new ProposalRepository(_db), new CommentRepository(_db));
     }
 
     private Observation AddObservation(Author author) {

@@ -43,16 +43,6 @@ public class ObservationRepository : IObservationRepository
         return await _db.Observations.CountAsync(o => o.Author.Name == authorName);
     }
 
-    public async Task<int> CountProposalsFromAuthorAsync(string authorName)
-    {
-        return await _db.Proposals.CountAsync(p => p.Author.Name == authorName);
-    }
-
-    public async Task<int> CountCommentsFromAuthorAsync(string authorName)
-    {
-        return await _db.Comments.CountAsync(c => c.Author.Name == authorName);
-    }
-
     public async Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName)
     {
         return await _db.Observations.CountAsync(o => o.Author.Name == authorName && o.PictureId != null);
@@ -84,18 +74,6 @@ public class ObservationRepository : IObservationRepository
         await _db.SaveChangesAsync();
     }
 
-    public async Task AddCommentAsync(Comment comment)
-    {
-        _db.Comments.Add(comment);
-        await _db.SaveChangesAsync();
-    }
-
-    public async Task AddProposalAsync(Proposal proposal)
-    {
-        _db.Proposals.Add(proposal);
-        await _db.SaveChangesAsync();
-    }
-
     public async Task<Picture?> GetPictureAsync(int id)
     {
         return await _db.Pictures.FindAsync(id);
@@ -107,23 +85,6 @@ public class ObservationRepository : IObservationRepository
             .Include(o => o.Taxon)
             .Where(o => o.AuthorId == authorId)
             .OrderByDescending(o => o.TimeStamp)
-            .ToListAsync();
-    }
-
-    public async Task<List<Comment>> GetCommentsByAuthorIdAsync(int authorId)
-    {
-        return await _db.Comments
-            .Where(c => c.AuthorId == authorId)
-            .OrderByDescending(c => c.TimeStamp)
-            .ToListAsync();
-    }
-
-    public async Task<List<Proposal>> GetProposalsByAuthorIdAsync(int authorId)
-    {
-        return await _db.Proposals
-            .Include(p => p.Taxon)
-            .Where(p => p.AuthorId == authorId)
-            .OrderByDescending(p => p.TimeStamp)
             .ToListAsync();
     }
 }

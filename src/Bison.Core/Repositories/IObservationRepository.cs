@@ -12,10 +12,6 @@ public interface IObservationRepository
 
     Task<int> CountObservationsFromAuthorAsync(string authorName);
 
-    Task<int> CountProposalsFromAuthorAsync(string authorName);
-
-    Task<int> CountCommentsFromAuthorAsync(string authorName);
-
     Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName);
 
     Task<int> CountDifferentTaxaFromAuthorAsync(string authorName);
@@ -24,15 +20,7 @@ public interface IObservationRepository
 
     Task AddObservationAsync(Observation observation);
 
-    Task AddCommentAsync(Comment comment);
-
-    Task AddProposalAsync(Proposal proposal);
-
     Task<Picture?> GetPictureAsync(int id);
 
     Task<List<Observation>> GetObservationsByAuthorIdAsync(int authorId);
-
-    Task<List<Comment>> GetCommentsByAuthorIdAsync(int authorId);
-
-    Task<List<Proposal>> GetProposalsByAuthorIdAsync(int authorId);
 }

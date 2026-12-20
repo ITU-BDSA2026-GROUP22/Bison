@@ -16,6 +16,8 @@ public class ObservationModel : PageModel
     private readonly IObservationRepository _observationRepository;
     private readonly IAuthorRepository _authorRepository;
     private readonly ITaxonRepository _taxonRepository;
+    private readonly ICommentRepository _commentRepository;
+    private readonly IProposalRepository _proposalRepository;
 
     [BindProperty]
     [StringLength(500)]
@@ -28,11 +30,13 @@ public class ObservationModel : PageModel
     public List<ProposalDTO> Proposals { get; set; } = new();
 
     public ObservationDTO? Observation { get; set; }
-    public ObservationModel(IObservationRepository observationRepository, IAuthorRepository authorRepository, ITaxonRepository taxonRepository)
+    public ObservationModel(IObservationRepository observationRepository, IAuthorRepository authorRepository, ITaxonRepository taxonRepository, ICommentRepository commentRepository, IProposalRepository proposalRepository)
     {
         _observationRepository = observationRepository;
         _authorRepository = authorRepository;
         _taxonRepository = taxonRepository;
+        _commentRepository = commentRepository;
+        _proposalRepository = proposalRepository;
     }
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -114,7 +118,7 @@ public class ObservationModel : PageModel
             TimeStamp = DateTime.UtcNow
         };
 
-        await _observationRepository.AddCommentAsync(comment);
+        await _commentRepository.AddCommentAsync(comment);
 
         return RedirectToPage("/Observation", new { id });
     }
@@ -161,7 +165,7 @@ public class ObservationModel : PageModel
             TimeStamp = DateTime.UtcNow
         };
 
-        await _observationRepository.AddProposalAsync(proposal);
+        await _proposalRepository.AddProposalAsync(proposal);
 
         return RedirectToPage("/Observation", new { id });
     }

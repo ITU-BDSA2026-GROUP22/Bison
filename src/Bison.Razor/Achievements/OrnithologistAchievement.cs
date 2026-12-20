@@ -54,7 +54,7 @@ public class OrnithologistAchievement : IAchievement
 
     public async Task<AchievementProgress> GetProgressAsync(AchievementContext context)
     {
-        int proposalCount = await context.Observations.CountProposalsFromAuthorAsync(context.AuthorName);
+        int proposalCount = await context.Proposals.CountProposalsFromAuthorAsync(context.AuthorName);
         return new AchievementProgress(proposalCount, _requiredProposals);
     }
 }

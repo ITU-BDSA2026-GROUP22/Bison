@@ -43,7 +43,7 @@ public class FirstCommentAchievement : IAchievement
 
     public async Task<AchievementProgress> GetProgressAsync(AchievementContext context)
     {
-        int commentCount = await context.Observations.CountCommentsFromAuthorAsync(context.AuthorName);
+        int commentCount = await context.Comments.CountCommentsFromAuthorAsync(context.AuthorName);
         return new AchievementProgress(commentCount, 1);
     }
 }
