@@ -27,4 +27,9 @@ public class CommentRepository : ICommentRepository
             .OrderByDescending(c => c.TimeStamp)
             .ToListAsync();
     }
+
+    public async Task<int> CountCommentsFromAuthorAsync(string authorName)
+    {
+        return await _db.Comments.CountAsync(c => c.Author.Name == authorName);
+    }
 }
