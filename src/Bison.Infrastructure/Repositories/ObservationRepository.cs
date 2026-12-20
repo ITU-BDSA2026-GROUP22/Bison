@@ -1,31 +1,9 @@
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
+using Bison.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-namespace Bison.Razor;
-
-public interface IObservationRepository
-{
-    int PageSize { get; }
-
-    Task<List<Observation>> GetAllObservationsAsync();
-
-    Task<List<Observation>> GetObservationsFromAuthorAsync(string authorName, int page);
-
-    Task<int> CountObservationsFromAuthorAsync(string authorName);
-
-    Task<int> CountProposalsFromAuthorAsync(string authorName);
-
-    Task<Observation?> GetObservationAsync(int id);
-
-    Task AddObservationAsync(Observation observation);
-
-    Task AddCommentAsync(Comment comment);
-
-    Task AddProposalAsync(Proposal proposal);
-
-    Task<Picture?> GetPictureAsync(int id);
-}
+namespace Bison.Infrastructure.Repositories;
 
 public class ObservationRepository : IObservationRepository
 {
@@ -48,7 +26,7 @@ public class ObservationRepository : IObservationRepository
             .ToListAsync();
     }
 
-    // One page of an author's observations, newest first. Pages start at 1.
+    // One page of an author's observations newest first. Pages start at 1.
     public async Task<List<Observation>> GetObservationsFromAuthorAsync(string authorName, int page)
     {
         return await _db.Observations
@@ -65,9 +43,18 @@ public class ObservationRepository : IObservationRepository
         return await _db.Observations.CountAsync(o => o.Author.Name == authorName);
     }
 
-    public async Task<int> CountProposalsFromAuthorAsync(string authorName)
+    public async Task<int> CountObservationsWithPictureFromAuthorAsync(string authorName)
     {
-        return await _db.Proposals.CountAsync(p => p.Author.Name == authorName);
+        return await _db.Observations.CountAsync(o => o.Author.Name == authorName && o.PictureId != null);
+    }
+
+    public async Task<int> CountDifferentTaxaFromAuthorAsync(string authorName)
+    {
+        return await _db.Observations
+            .Where(o => o.Author.Name == authorName)
+            .Select(o => o.TaxonId)
+            .Distinct()
+            .CountAsync();
     }
 
     public async Task<Observation?> GetObservationAsync(int id)
@@ -87,20 +74,17 @@ public class ObservationRepository : IObservationRepository
         await _db.SaveChangesAsync();
     }
 
-    public async Task AddCommentAsync(Comment comment)
-    {
-        _db.Comments.Add(comment);
-        await _db.SaveChangesAsync();
-    }
-
-    public async Task AddProposalAsync(Proposal proposal)
-    {
-        _db.Proposals.Add(proposal);
-        await _db.SaveChangesAsync();
-    }
-
     public async Task<Picture?> GetPictureAsync(int id)
     {
         return await _db.Pictures.FindAsync(id);
+    }
+
+    public async Task<List<Observation>> GetObservationsByAuthorIdAsync(int authorId)
+    {
+        return await _db.Observations
+            .Include(o => o.Taxon)
+            .Where(o => o.AuthorId == authorId)
+            .OrderByDescending(o => o.TimeStamp)
+            .ToListAsync();
     }
 }

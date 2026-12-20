@@ -1,6 +1,6 @@
 
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;

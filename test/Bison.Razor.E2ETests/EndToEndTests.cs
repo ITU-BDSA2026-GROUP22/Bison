@@ -1,5 +1,5 @@
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using Microsoft.Playwright;

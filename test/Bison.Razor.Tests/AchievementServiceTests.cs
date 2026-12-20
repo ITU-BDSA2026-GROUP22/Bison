@@ -1,6 +1,8 @@
+using Bison.Core.Repositories;
+using Bison.Infrastructure.Repositories;
 using Bison.Razor.Achievements;
 using Bison.Infrastructure.Data;
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Razor.Tests;
@@ -8,14 +10,34 @@ namespace Bison.Razor.Tests;
 public class FixedProgressAchievement : IAchievement {
     private readonly int _current;
     private readonly int _required;
+    private readonly string _group;
 
     public FixedProgressAchievement(int current, int required) {
         _current = current;
         _required = required;
+        _group = "Test group";
+    }
+
+    public FixedProgressAchievement(int current, int required, string group) {
+        _current = current;
+        _required = required;
+        _group = group;
+    }
+
+    public string Group {
+        get {
+            return _group;
+        }
     }
 
     public string Title => "Test achievement";
     public string Description => "Used only in tests";
+
+    public string IconPath {
+        get {
+            return "icon.png";
+        }
+    }
 
     public string? SeenAuthorName { get; private set; }
 
@@ -56,7 +78,7 @@ public class AchievementServiceTests : IDisposable {
     }
 
     private AchievementService CreateService(List<IAchievement> achievements) {
-        return new AchievementService(_authorRepository, _observationRepository, achievements);
+        return new AchievementService(_authorRepository, _observationRepository, new ProposalRepository(_db), new CommentRepository(_db), achievements);
     }
 
     [Fact]
@@ -110,5 +132,54 @@ public class AchievementServiceTests : IDisposable {
         await service.GetAchievementsForAuthorAsync("Alice");
 
         Assert.Equal("Alice", achievement.SeenAuthorName);
+    }
+
+    [Fact]
+    public async Task AchievementsWithTheSameGroupAreGroupedTogether() {
+        List<IAchievement> achievements = new List<IAchievement> {
+            new FixedProgressAchievement(1, 1, "First"),
+            new FixedProgressAchievement(1, 1, "Second"),
+            new FixedProgressAchievement(1, 5, "First")
+        };
+        AchievementService service = CreateService(achievements);
+
+        List<AchievementGroup> groups = await service.GetAchievementGroupsForAuthorAsync("Alice");
+
+        Assert.Equal(2, groups.Count);
+        Assert.Equal("First", groups[0].Name);
+        Assert.Equal(2, groups[0].Tiers.Count);
+        Assert.Equal("Second", groups[1].Name);
+        Assert.Single(groups[1].Tiers);
+    }
+
+    [Fact]
+    public async Task TiersAfterTheFirstLockedTierAreHidden() {
+        List<IAchievement> achievements = new List<IAchievement> {
+            new FixedProgressAchievement(10, 1, "Tiered"),
+            new FixedProgressAchievement(10, 10, "Tiered"),
+            new FixedProgressAchievement(10, 100, "Tiered"),
+            new FixedProgressAchievement(10, 1000, "Tiered")
+        };
+        AchievementService service = CreateService(achievements);
+
+        List<AchievementGroup> groups = await service.GetAchievementGroupsForAuthorAsync("Alice");
+
+        Assert.Equal(3, groups[0].VisibleTiers.Count);
+        Assert.False(groups[0].VisibleTiers[2].Progress.IsUnlocked);
+        Assert.Equal(1, groups[0].HiddenTierCount);
+    }
+
+    [Fact]
+    public async Task AllTiersAreVisibleWhenAllAreUnlocked() {
+        List<IAchievement> achievements = new List<IAchievement> {
+            new FixedProgressAchievement(10, 1, "Tiered"),
+            new FixedProgressAchievement(10, 10, "Tiered")
+        };
+        AchievementService service = CreateService(achievements);
+
+        List<AchievementGroup> groups = await service.GetAchievementGroupsForAuthorAsync("Alice");
+
+        Assert.Equal(2, groups[0].VisibleTiers.Count);
+        Assert.Equal(0, groups[0].HiddenTierCount);
     }
 }

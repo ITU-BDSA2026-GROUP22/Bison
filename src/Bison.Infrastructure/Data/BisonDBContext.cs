@@ -1,4 +1,4 @@
-using Bison.Infrastructure.Models;
+using Bison.Core.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
