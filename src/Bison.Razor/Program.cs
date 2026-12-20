@@ -106,7 +106,7 @@ var app = builder.Build();
 using (IServiceScope scope = app.Services.CreateScope())
 {
     BisonDBContext context = scope.ServiceProvider.GetRequiredService<BisonDBContext>();
-    context.Database.EnsureCreated();
+    context.Database.Migrate();
     DbInitializer.SeedDatabase(context);
 
     UserManager<IdentityUser> userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
