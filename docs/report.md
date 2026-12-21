@@ -16,6 +16,13 @@ header-includes:
   - \usepackage{etoolbox}
   - \usepackage{needspace}
   - \AtBeginEnvironment{longtable}{\Needspace{14\baselineskip}}
+  - \apptocmd{\tableofcontents}{\clearpage}{}{}
+  - \usepackage{float}
+  - \usepackage{placeins}
+  - \pretocmd{\subsection}{\FloatBarrier}{}{}
+  - \AtBeginEnvironment{figure}{\ifnum\value{figure}=6 \setkeys{Gin}{trim=0 70 0 20,clip}\fi}
+  - \AtBeginEnvironment{figure}{\ifnum\value{figure}=8 \setkeys{Gin}{trim=0 200 0 20,clip}\fi}
+  - \AtBeginEnvironment{figure}{\ifnum\value{figure}<3 \floatplacement{figure}{H}\fi}
 
 ---
 # Design and Architecture of _Bison_
@@ -46,7 +53,7 @@ All dependencies point inward. For example, the pages use the repository interfa
 
 ## Architecture of deployed application
 
-![Deployed Application](images/DeployedApplication.pdf){width=100% height=85%}
+![Deployed Application](images/DeployedApplication.pdf){width=85% height=85%}
 
 Bison is a client-server application. The server is the Bison.Razor ASP.NET Core app. It runs on an Azure App Service called bdsagroup22bison. The server stores its data in a SQLite file, bison.db, which it reads and writes with EF Core.
 
@@ -173,7 +180,7 @@ Release (c): Only our retired CLI application (the one that can be found on the 
 ## Team work
 Our project board right before hand-in:
 
-![Project Board right before hand-in](images/ProjectBoard.png){#fig:project-board}
+![Project Board right before hand-in](images/ProjectBoard.png){#fig:project-board width=80%}
 
 Figure \ref{fig:project-board} shows our project board right before hand-in. Only one issue is not in the "Done" column: Issue #9, titled "Week3 1.c) Enable automatic code formatting". Very late into development, we discovered that some group members had not enabled automatic code formatting. We forgot to check and to enforce a shared formatting configuration, so formatting ended up being left to each team member's own editor. Reformatting the codebase just before the deadline would be unwise, so we decided to instead mark the issue as "Not planned". 
 
@@ -181,7 +188,7 @@ The application has all the required features: Both public and private timelines
 
 The flow of activities from when we get a new task to a feature being merged into the main branch:
 
-![UML Activity Diagram of flow from task to implemented feature](images/UML_Diagram_issue_to_merge.pdf)
+![UML Activity Diagram of flow from task to implemented feature](images/UML_Diagram_issue_to_merge.pdf){width=100% height=55%}
 
 The diagram shows the flow of activities from a new task to a feature getting merged into the main branch.
 Every week, the project description gave us new tasks. We did group meetings where we discussed each task, created an issue for the tasks, and then agreed on who would work on which tasks. GitHub Actions added the issue to our project board automatically. 
