@@ -8,9 +8,14 @@ author:
 - "Sebastian Lind Bang Rasmussen <sebra@itu.dk> github:Sebliend"
 
 numbersections: true
+papersize: a4
+geometry: margin=2.5cm
 
 header-includes:
   - \setkeys{Gin}{keepaspectratio}
+  - \usepackage{etoolbox}
+  - \usepackage{needspace}
+  - \AtBeginEnvironment{longtable}{\Needspace{14\baselineskip}}
 
 ---
 # Design and Architecture of _Bison_
@@ -55,9 +60,7 @@ The app is deployed to Azure by a GitHub Actions workflow when we push to the ma
 
 When users first visit Bison, they see the public timeline at `/`. It shows the 32 newest observations and a menu with **Public Observations**, **Register** and **Login**.
 
-Figure \ref{fig:user-activities} shows what a user can do in Bison before and after logging in.
-
-The diagram on the next page shows what a user can do in Bison before and after logging in. The outer lanes show the user's actions, and the middle lane shows how Bison responds to them.
+Figure \ref{fig:user-activities} shows what a user can do in Bison before and after logging in. The outer lanes show the user's actions, and the middle lane shows how Bison responds to them.
 
 **Logged-out users** can read all public content but cannot post anything. They can browse the timeline and open an observation with its picture, comments and proposals (`/ob/{id}`). They can also open any user's observations (`/{Author}`) and achievements (`/{Author}/achievements`).
 
@@ -74,8 +77,6 @@ Bison checks all input before saving it. If the input is invalid, nothing is sav
 ![Activity diagram of User activities](images/user_activities.pdf){#fig:user-activities width=100% height=85%}
 
 ## Sequence of functionality/calls through _Bison_
-
-The diagram on the next page shows what happens when a logged-out user requests the root endpoint `/`.
 
 Figure \ref{fig:sequence} shows what happens when a logged-out user requests the root endpoint `/`.
 
@@ -172,9 +173,9 @@ Release (c): Only our retired CLI application (the one that can be found on the 
 ## Team work
 Our project board right before hand-in:
 
-![Project Board right before hand-in](images/ProjectBoard.png)
+![Project Board right before hand-in](images/ProjectBoard.png){#fig:project-board}
 
-The picture above shows our project board right before hand-in. Only one issue is not in the "Done" column: Issue #9, titled "Week3 1.c) Enable automatic code formatting". Very late into development, we discovered that some group members had not enabled automatic code formatting. We forgot to check and to enforce a shared formatting configuration, so formatting ended up being left to each team member's own editor. Reformatting the codebase just before the deadline would be unwise, so we decided to instead mark the issue as "Not planned". 
+Figure \ref{fig:project-board} shows our project board right before hand-in. Only one issue is not in the "Done" column: Issue #9, titled "Week3 1.c) Enable automatic code formatting". Very late into development, we discovered that some group members had not enabled automatic code formatting. We forgot to check and to enforce a shared formatting configuration, so formatting ended up being left to each team member's own editor. Reformatting the codebase just before the deadline would be unwise, so we decided to instead mark the issue as "Not planned". 
 
 The application has all the required features: Both public and private timelines with pagination, observation details, login with both ASP.NET Core Identity and GitHub, making observations where pictures are optional, comments, proposals, and the verified taxon filter.
 
