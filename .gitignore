@@ -3,3 +3,5 @@ obj/
 
 # SQLite database created by Bison.Razor on startup
 src/Bison.Razor/bison.db
+src/Bison.Razor/bison.db-shm
+src/Bison.Razor/bison.db-wal
