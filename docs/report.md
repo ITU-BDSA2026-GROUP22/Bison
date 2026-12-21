@@ -6,6 +6,7 @@ author:
 - "Lars Schott Jantzen <ljan@itu.dk> github:Larzzer"
 - "Hai Long Tony Ni <hain@itu.dk> github:AnimeNerd445"
 - "Sebastian Lind Bang Rasmussen <sebra@itu.dk> github:Sebliend"
+date: "GitHub repository: <https://github.com/ITU-BDSA2026-GROUP22/Bison>"
 
 numbersections: true
 papersize: a4
