@@ -296,17 +296,16 @@ The exact model versions may vary a bit, as these AI models were updated by the 
 When LLMs were used, they were primarily used for:
 
 - To deepen our understanding of the various programming concepts. E.g. we would try to explain the concepts we learned during lectures back to an LLM to test our own understanding.
-- As a supplementary aid to StackOverflow / Googling / searching the documentation. E.g. if we get a code error but could not understand what was wrong from the output, then it would help us understand what the error meant.
+- As a supplementary aid to StackOverflow / Googling / searching the documentation. E.g. if we get a code error but could not understand what was wrong from the output, then it would help us understand what the error meant. Important note: LLMs were not used as pure replacements for the other aids. We used LLMs to find the specific information we needed, and then try to go directly to the source if possible.
 - Thinking of edge cases for automated tests
 - Help us understand what was causing merge conflicts and how to resolve them
 
 In a few instances, Claude was given access so that it could read the code base and helped us with specific tasks. Claude was added as a co-author on these commits:
 
 - When we refactored the code base to fit the Onion Architecture, lots of old files were deleted. Claude was used to help double check that these files could be safely deleted (Commits: 329fbd5 and 48ebf87)
-- When fixing the tests on the bison_cli branch, Claude was used to help understand and set up the "WEbServiceFixture.cs" script, as well as diagnose the tests that needed to be changed (Commit: 914bc79)
+- When fixing the tests on the bison_cli branch, Claude was used to help understand and set up the "WebServiceFixture.cs" script, as well as diagnose the tests that needed to be changed (Commit: 914bc79)
 
 Finally Claude was used to proofread the grammar and spelling for the report and it also pointed out some formatting errors such as missing whitespace.
 
 LLMs impact on our development speed:
 Using LLMs to deepen our own understanding was incredibly helpful. In addition, several of us have programming experience from before LLMs became as powerful as today, where we would often have to spend time searching online forums or scouring the documentation for things related to specific issues. LLMs severely reduce the amount of time spent on such tasks. We believe we used LLMs responsibly and consciously throughout the project, so we got most of the positives of using LLMs during development, while avoiding most of the negatives, such as "comprehension debt". Thus, we believe that LLMs overall had a positive impact on our development speed.
-
