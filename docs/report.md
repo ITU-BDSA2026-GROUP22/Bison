@@ -10,26 +10,14 @@ author:
 numbersections: true
 
 header-includes:
-  - \usepackage{pdflscape}
-
+  - \setkeys{Gin}{keepaspectratio}
 
 ---
 # Design and Architecture of _Bison_
 
-
 ## Domain model
 
-
-```{=latex}
-\begin{landscape}
-```
- 
-![Domain model](images/Domain%20model.pdf)
- 
-```{=latex}
-\end{landscape}
-```
-
+![Domain model](images/Domain%20model.pdf){width=100% height=85%}
 
 The domain model shows the main things Bison stores and how they are connected. An author writes Posts. Post is abstract, and Observation, Comment and Proposal are the three kinds of posts. A comment or a proposal belongs to one observation. An observation and a proposal both point to a Taxon, which is the species. A Taxon can have a parent taxon, for example a genus above a species. An observation can have one Picture, but it is optional.
 
@@ -39,15 +27,7 @@ Achievements are not in the model. They are calculated from a user's observation
 
 ## Architecture — In the small
 
-```{=latex}
-\begin{landscape}
-```
- 
-![Onion model](images/Package%20Diagram1.pdf)
- 
-```{=latex}
-\end{landscape}
-```
+![Onion model](images/Package%20Diagram1.pdf){width=100% height=85%}
 
 Bison is split into three projects that follow the onion architecture. 
 
@@ -61,16 +41,7 @@ All dependencies point inward. For example, the pages use the repository interfa
 
 ## Architecture of deployed application
 
-```{=latex}
-\begin{landscape}
-```
- 
-![Deployed Application](images/DeployedApplication.pdf)
- 
-```{=latex}
-\end{landscape}
-```
-
+![Deployed Application](images/DeployedApplication.pdf){width=100% height=85%}
 
 Bison is a client-server application. The server is the Bison.Razor ASP.NET Core app. It runs on an Azure App Service called bdsagroup22bison. The server stores its data in a SQLite file, bison.db, which it reads and writes with EF Core.
 
@@ -79,7 +50,6 @@ The client is the user's web browser. It sends HTTPS requests to the server and 
 Users can log in with GitHub. The browser is redirected to GitHub to sign in. After that, the server talks to GitHub with OAuth to get the user's identity. GitHub is only used for login.
 
 The app is deployed to Azure by a GitHub Actions workflow when we push to the main branch.
-
 
 ## User activities
 
@@ -101,15 +71,7 @@ Bison checks all input before saving it. If the input is invalid, nothing is sav
 
 **Access control.** The forms are hidden from logged-out users, but access is also checked on the server. The About me page requires a login, and requests to post an observation, comment or proposal are rejected if the user is not logged in.
 
-```{=latex}
-\begin{landscape}
-```
- 
-![Activity diagram of User activities](images/user_activities.pdf)
- 
-```{=latex}
-\end{landscape}
-```
+![Activity diagram of User activities](images/user_activities.pdf){#fig:user-activities width=100% height=85%}
 
 ## Sequence of functionality/calls through _Bison_
 
@@ -141,15 +103,7 @@ The remaining repositories are not called in this scenario, since the user neith
 
 In total, loading the page takes two SQL queries, plus one for each picture.
 
-```{=latex}
-\begin{landscape}
-```
- 
-![Sequence diagram of Calls through Bison](images/sequence_diagram.png)
- 
-```{=latex}
-\end{landscape}
-```
+![Sequence diagram of Calls through Bison](images/sequence_diagram.png){#fig:sequence width=100% height=85%}
 
 ## Own Feature
 In week 13 we added *achievements*. Users unlock badges based on their activity in Bison. We designed the feature so that a new achievement takes one class and one line of registration.
@@ -165,17 +119,9 @@ Every achievement implements `IAchievement`. The interface defines metadata (`Gr
 `AchievementService` knows nothing about specific achievements. It gets all achievements through dependency injection, checks each one for the given user, and groups the results so each type (e.g. *Scout*) is shown together with its tiers. The grouping also decides which tiers are hidden.
  
 The class diagram shows how the achievement classes relate to each other and to the repositories. The packages show which layer of our onion architecture each class belongs to: the achievement classes live in `Bison.Razor`, while the repository interfaces they depend on live in `Bison.Core`.
- 
-```{=latex}
-\begin{landscape}
-```
- 
-![Class diagram of the achievement feature](images/achievements_class_diagram.pdf)
- 
-```{=latex}
-\end{landscape}
-```
- 
+
+![Class diagram of the achievement feature](images/achievements_class_diagram.pdf){width=100% height=85%}
+
 All achievements are registered in one place, `AchievementList.Register`:
  
 ```csharp
@@ -213,16 +159,7 @@ The *Build and test* workflow ran on every push to every branch. It verified the
 # Process
 ## Build, test, release, and deployment
 
- 
-```{=latex}
-\begin{landscape}
-```
- 
-![GitHub Workflows UML Activity Diagram](images/GitHubWorkflowsUMLDiagram.pdf)
-
-```{=latex}
-\end{landscape}
-```
+![GitHub Workflows UML Activity Diagram](images/GitHubWorkflowsUMLDiagram.pdf){width=100% height=85%}
 
 The diagram shows our three GitHub Actions workflows.
 
@@ -230,13 +167,11 @@ Build and test (a): This workflow runs on every push and every pull request on e
 
 Deployment (b): This workflow runs on every push to the main branch, which in practice means whenever a pull request is merged. Its first job, titled “build” in the figure, builds the .NET solution in Release configuration, then it publishes the Bison.Razor project and uploads the result as an artifact. If the first job succeeds, it starts the second job “deploy”. It downloads the artifact, logs into Azure and deploys it to our Azure Web App. A push to the main branch starts workflows (a) and (b) in parallel, so deployment does not wait for the tests. The web application is available at: https://bdsa2026group22bison.azurewebsites.net/
 
-
 Release (c): Only our retired CLI application (the one that can be found on the bison_cli branch) uses the release workflow. Pushing a tag starting with “v” builds the CLI, publishes single-file executables for Windows, Linux, and macOS, then zips them and creates a GitHub release. We have only made one release: v1.0. The workflow has a test step, but it targets the application project and so runs no tests. The web application has no separate release, so deploying the main branch is how a new version reaches users.
-
-
 
 ## Team work
 Our project board right before hand-in:
+
 ![Project Board right before hand-in](images/ProjectBoard.png)
 
 The picture above shows our project board right before hand-in. Only one issue is not in the "Done" column: Issue #9, titled "Week3 1.c) Enable automatic code formatting". Very late into development, we discovered that some group members had not enabled automatic code formatting. We forgot to check and to enforce a shared formatting configuration, so formatting ended up being left to each team member's own editor. Reformatting the codebase just before the deadline would be unwise, so we decided to instead mark the issue as "Not planned". 
@@ -257,8 +192,6 @@ While a task was in process, we held follow-up meetings, where group members rep
 When the feature was finished and the build and tests succeeded, the group member would open a pull request to the main branch. GitHub would then add it to the project board, label it based on which files it changed, and run “Build and test” again. Another group member would then review the pull request, and either ask for changes or merge the pull request. After the merge, main was built, tested, and deployed then the feature branch was then deleted and the issue was manually closed.
 
 In practice, we did not always follow this activity flow. Sometimes, we outright forgot to create the initial issue of the task we started on. When reviewing pull requests, most of the reviews that happened during online meetings were not recorded as reviews on GitHub. The reviewer was supposed to merge, but the author ended up doing it often instead. Out of 40 merged pull requests, 20  were merged by the author. Some commits were too large. Our main branch had no protection rule that required a review or passing checks, so nothing enforced the flow. Adding such a rule to properly enforce the flow would be the first thing we would change.
-
-
 
 ## How to make _Bison_ work locally
 Bison runs locally with the .NET 8 SDK and git. No database server or extra tools are needed. Follow the steps in order; each one says what you should see.
@@ -341,7 +274,6 @@ pwsh test/Bison.Razor.E2ETests/bin/Debug/net8.0/playwright.ps1 install --with-de
 - **End-to-end** — `EndToEndTests`, `ObservationTests` (Playwright, axe-core). Login and wrong passwords. The observation box appears only when logged in. Posting, the 500-character limit, empty input, refreshing without double-posting, and picture upload with thumbnails and error messages. Accessibility of the front page, logged in and out.
 - **Formal verification** — `src/Bison.Dafny/TaxonFilter.dfy` (Dafny 4.11). Proves that filtering by taxon returns exactly the observations in that taxon or its sub-taxa, and nothing else. It is verified and re-translated to `TaxonFilter.cs` on every CI run. The generated file is committed, so running the tests locally does not require Dafny.
 
-
 # Ethics
 
 ## License
@@ -354,12 +286,14 @@ Claude Opus, Claude Fable, and ChatGPT 5.6 Sol were used sparingly during the de
 The exact model versions may vary a bit, as these AI models were updated by the various AI companies throughout the development of the project.
 
 When LLMs were used, they were primarily used for:
+
 - To deepen our understanding of the various programming concepts. E.g. we would try to explain the concepts we learned during lectures back to an LLM to test our own understanding.
 - As a supplementary aid to StackOverflow / Googling / searching the documentation. E.g. if we get a code error but could not understand what was wrong from the output, then it would help us understand what the error meant.
 - Thinking of edge cases for automated tests
 - Help us understand what was causing merge conflicts and how to resolve them
 
 In a few instances, Claude was given access so that it could read the code base and helped us with specific tasks. Claude was added as a co-author on these commits:
+
 - When we refactored the code base to fit the Onion Architecture, lots of old files were deleted. Claude was used to help double check that these files could be safely deleted (Commits: 329fbd5 and 48ebf87)
 - When fixing the tests on the bison_cli branch, Claude was used to help understand and set up the "WEbServiceFixture.cs" script, as well as diagnose the tests that needed to be changed (Commit: 914bc79)
 
